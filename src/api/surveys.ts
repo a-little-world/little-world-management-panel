@@ -36,6 +36,8 @@ export interface SurveyCampaignCopy {
   title: LocalizedText;
   description: LocalizedText;
   submit_button: LocalizedText;
+  after_submit_title?: LocalizedText;
+  after_submit_text?: LocalizedText;
 }
 
 export type SurveyAudienceType = 'all' | 'company' | 'filter';
@@ -60,7 +62,8 @@ export type SurveyEligibleAfterEvent =
   | 'first_qualifying_call'
   | 'match_created'
   | 'halfway_match_success'
-  | 'match_success';
+  | 'match_success'
+  | 'first_qualifying_call_per_match';
 export type SurveyRepeatScope = 'user' | 'context';
 export type SurveyContextType = '' | 'live_session' | 'match';
 
@@ -98,6 +101,8 @@ export interface SurveyCampaignPayload {
   ends_at: string | null;
   max_shows: number;
   available_via_link: boolean;
+  /** Closable title and text shown after a successful answer. */
+  show_after_submit: boolean;
 }
 
 export interface SurveyCampaign extends SurveyCampaignPayload {

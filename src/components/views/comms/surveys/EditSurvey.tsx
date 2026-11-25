@@ -127,6 +127,8 @@ type SurveyFormValues = {
     title: LocalizedValue;
     description: LocalizedValue;
     submit_button: LocalizedValue;
+    after_submit_title: LocalizedValue;
+    after_submit_text: LocalizedValue;
   };
   questions: QuestionFormValues[];
   audience_type: 'all' | 'company' | 'filter';
@@ -142,6 +144,7 @@ type SurveyFormValues = {
   ends_at: string | null;
   max_shows: number;
   available_via_link: boolean;
+  show_after_submit: boolean;
 };
 
 // ---------------------------------------------------------------------------
@@ -150,6 +153,7 @@ type SurveyFormValues = {
 
 /** Radix Select forbids an empty value, so the "Immediately" option carries this instead. */
 const NO_ELIGIBILITY_EVENT = 'none';
+const FIRST_QUALIFYING_CALL_PER_MATCH = 'first_qualifying_call_per_match';
 
 /**
  * Dropdown contents come from `/api/admin/survey_campaigns/options/`, which serves the
@@ -347,6 +351,8 @@ const defaultFormValues: SurveyFormValues = {
     title: emptyLocalized(),
     description: emptyLocalized(),
     submit_button: emptyLocalized(),
+    after_submit_title: emptyLocalized(),
+    after_submit_text: emptyLocalized(),
   },
   questions: [defaultQuestion('rating')],
   audience_type: 'all',
@@ -361,6 +367,7 @@ const defaultFormValues: SurveyFormValues = {
   ends_at: null,
   max_shows: DEFAULT_MAX_SHOWS,
   available_via_link: false,
+  show_after_submit: false,
 };
 
 function campaignToFormValues(campaign: SurveyCampaign): SurveyFormValues {
@@ -371,6 +378,8 @@ function campaignToFormValues(campaign: SurveyCampaign): SurveyFormValues {
       title: localizedFrom(campaign.copy?.title),
       description: localizedFrom(campaign.copy?.description),
       submit_button: localizedFrom(campaign.copy?.submit_button),
+      after_submit_title: localizedFrom(campaign.copy?.after_submit_title),
+      after_submit_text: localizedFrom(campaign.copy?.after_submit_text),
     },
     questions: campaign.questions.map(question => ({
       id: question.id ?? '',
@@ -400,6 +409,7 @@ function campaignToFormValues(campaign: SurveyCampaign): SurveyFormValues {
     ends_at: campaign.ends_at,
     max_shows: campaign.max_shows,
     available_via_link: campaign.available_via_link,
+    show_after_submit: campaign.show_after_submit,
   };
 }
 
@@ -455,6 +465,8 @@ function formValuesToPayload(values: SurveyFormValues): SurveyCampaignPayload {
       title: pruneLocalized(values.copy.title),
       description: pruneLocalized(values.copy.description),
       submit_button: pruneLocalized(values.copy.submit_button),
+      after_submit_title: pruneLocalized(values.copy.after_submit_title),
+      after_submit_text: pruneLocalized(values.copy.after_submit_text),
     },
     questions,
     audience_type: values.audience_type,
@@ -478,6 +490,7 @@ function formValuesToPayload(values: SurveyFormValues): SurveyCampaignPayload {
       Math.max(MIN_MAX_SHOWS, Number(values.max_shows) || DEFAULT_MAX_SHOWS),
     ),
     available_via_link: values.available_via_link,
+    show_after_submit: values.show_after_submit,
   };
 }
 
@@ -544,6 +557,7 @@ function DetailsPane({
   onAddQuestion,
   saving,
   audienceOptions,
+  eligibleAfterLocked,
 }: {
   register: UseFormRegister<SurveyFormValues>;
   control: Control<SurveyFormValues>;
@@ -555,6 +569,8 @@ function DetailsPane({
   onAddQuestion: () => void;
   saving: boolean;
   audienceOptions?: SurveyAudienceOptions;
+  /** The campaign has offers; `SurveyCampaign.clean` refuses a new condition. */
+  eligibleAfterLocked: boolean;
 }) {
   return (
     <PaneRoot>
@@ -698,8 +714,9 @@ function DetailsPane({
                 key={`eligible_after_${String(value || NO_ELIGIBILITY_EVENT)}`}
                 id="survey_eligible_after"
                 label="Eligible after"
-                labelTooltip="As soon as they match this condition they can be offered the survey. Match created, halfway to match success, and match success count if any tandem match qualifies — not the support chat. Halfway uses half of the live match-success token threshold. The survey is still once per user, so a second match does not produce a second offer. Use Only since to ignore people who reached this earlier."
+                labelTooltip="As soon as they match this condition they can be offered the survey. Match created, halfway to match success, and match success count if any tandem match qualifies, and the survey is still offered once. Halfway uses half of the live match-success token threshold. First qualifying call with a new match is offered again for each tandem match, after that pair's first call of 10 minutes or longer. Support chats do not count. Use Only since to ignore matches that reached this earlier."
                 placeholder="Select a condition"
+                disabled={saving || eligibleAfterLocked}
                 value={value || NO_ELIGIBILITY_EVENT}
                 options={selectOptions(
                   audienceOptions?.eligible_after_events,
@@ -712,6 +729,23 @@ function DetailsPane({
                     setValue('eligible_after_since', null, {
                       shouldDirty: true,
                     });
+                  }
+                  if (event === FIRST_QUALIFYING_CALL_PER_MATCH) {
+                    setValue('repeat_scope', 'context', { shouldDirty: true });
+                    setValue('context_type', 'match', { shouldDirty: true });
+                    setValue('available_via_link', false, {
+                      shouldDirty: true,
+                    });
+                    if (values.trigger === 'none') {
+                      setValue('trigger', 'on_session', { shouldDirty: true });
+                    }
+                  } else if (
+                    values.eligible_after_event ===
+                      FIRST_QUALIFYING_CALL_PER_MATCH &&
+                    values.context_type === 'match'
+                  ) {
+                    setValue('repeat_scope', 'user', { shouldDirty: true });
+                    setValue('context_type', '', { shouldDirty: true });
                   }
                 }}
                 cannotError
@@ -730,12 +764,19 @@ function DetailsPane({
                   date={parseIsoToDate(value)}
                   setDate={d => onChange(toStartOfDayIso(d))}
                   disabled={saving}
-                  label="Only since"
-                  tooltipText="Start of the selected day, Europe/Berlin. Only people who reached Eligible after on or after this date are included. Leave empty to include everyone who ever has."
+                  label="Only since (required to go live)"
+                  tooltipText="Start of the selected day, Europe/Berlin. Only people who reached Eligible after on or after this date are included. Required before the survey can be activated, so going live never asks everyone who reached the condition years ago. To include them on purpose, pick an early date."
                 />
               )}
             />
           </TwoCol>
+        )}
+        {eligibleAfterLocked && (
+          <LockedNotice>
+            Eligible after is locked because this survey has already been
+            offered. Changing it would ask people who already answered again.
+            Create a new survey instead.
+          </LockedNotice>
         )}
 
         <TwoCol>
@@ -772,7 +813,9 @@ function DetailsPane({
         </TwoCol>
         {values.context_type === 'match' && (
           <LockedNotice>
-            Link delivery is not supported yet for once-per-match surveys.
+            {values.eligible_after_event === FIRST_QUALIFYING_CALL_PER_MATCH
+              ? "Offered once per tandem match, after that pair's first qualifying call. A link is not available for this."
+              : 'Link delivery is not supported yet for once-per-match surveys.'}
           </LockedNotice>
         )}
         {values.available_via_link && !!values.slug.trim() && (
@@ -855,6 +898,51 @@ function DetailsPane({
         placeholderEn="Submit feedback"
         disabled={saving}
       />
+
+      <Divider />
+      <SectionTitle>After submit</SectionTitle>
+      <Controller
+        name="show_after_submit"
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <Switch
+            label={
+              value
+                ? 'Shows a screen after submit'
+                : 'No screen after submit'
+            }
+            labelTooltip="After a successful answer, the app shows this title and text in a window the person can close. The copy stays saved when the switch is off."
+            labelInline
+            cannotError
+            checked={!!value}
+            onCheckedChange={onChange}
+            disabled={saving}
+          />
+        )}
+      />
+      {values.show_after_submit && (
+        <>
+          <LocalizedField
+            register={register}
+            name="copy.after_submit_title"
+            label="Title"
+            required
+            placeholderDe="Danke für deine Antwort"
+            placeholderEn="Thanks for your answer"
+            disabled={saving}
+          />
+          <LocalizedField
+            register={register}
+            name="copy.after_submit_text"
+            label="Text"
+            required
+            multiline
+            placeholderDe="Wir haben dein Feedback erhalten."
+            placeholderEn="We've received your feedback."
+            disabled={saving}
+          />
+        </>
+      )}
 
       {questionCount === 0 && (
         <EmptyCallout>
@@ -1257,6 +1345,23 @@ function EditSurvey() {
         });
         return;
       }
+      // Mirrors `SurveyCampaign.clean`: going live without a lower bound would offer the
+      // survey to everyone who ever reached the condition, however long ago.
+      if (
+        payload.active &&
+        payload.eligible_after_event &&
+        !payload.eligible_after_since
+      ) {
+        setSaveError(
+          "Choose 'Only since' before activating a survey with an 'Eligible after' condition.",
+        );
+        setToast({
+          id: Date.now(),
+          headline: 'Error',
+          title: 'Survey not saved.',
+        });
+        return;
+      }
       if (isNew) {
         const created = await createSurveyCampaign(payload);
         await mutate(ADMIN_SURVEY_CAMPAIGNS_ENDPOINT);
@@ -1381,6 +1486,7 @@ function EditSurvey() {
                 onAddQuestion={addQuestion}
                 saving={saving}
                 audienceOptions={audienceOptions}
+                eligibleAfterLocked={!isNew && (data?.offered ?? 0) > 0}
               />
             ) : (
               <QuestionPane
