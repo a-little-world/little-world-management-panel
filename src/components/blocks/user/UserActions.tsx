@@ -962,7 +962,7 @@ const UserActions = ({
                           </>
                         )}
                         <Controller
-                          defaultValue={user.profile.newsletter_subscribed}
+                          defaultValue={user.newsletter_subscribed}
                           name="newsletter"
                           control={control}
                           render={({
