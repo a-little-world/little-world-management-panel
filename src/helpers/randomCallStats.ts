@@ -185,7 +185,7 @@ export function formatTrendFirstTimeReturningRatio(
   return `${first / divisor} : ${returningCount / divisor}`;
 }
 
-/** External sessions pair learners with partner guests, who are stored as volunteers. */
+/** External sessions report a confirmed landing signup as volunteer, whatever the account type is. */
 export type AudienceSegment = 'standard' | 'external';
 
 export function participantKindLabel(
