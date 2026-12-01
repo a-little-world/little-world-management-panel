@@ -262,6 +262,22 @@ export interface LobbyHistoryItem {
   company_name: string | null;
 }
 
+export interface PaginatedLobbyHistory {
+  count: number;
+  page: number;
+  next: string | null;
+  previous: string | null;
+  results: LobbyHistoryItem[];
+  page_size: number;
+  pages_total: number;
+  next_page: number | null;
+  previous_page: number | null;
+  last_page: number;
+  first_page: number;
+  items_total: number;
+  results_total: number;
+}
+
 export const getLobbyInstanceEndpoint = (
   lobbyName = DEFAULT_LOBBY_NAME,
   lobbyUuid?: string,
