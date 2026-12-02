@@ -211,7 +211,7 @@ function Companies() {
             <Text type={TextTypes.Body6} tag="span">
               {getValue()}
             </Text>
-            <EyeOpenIcon label="view users" width={16} height={16} />
+            <EyeOpenIcon width={16} height={16} />
           </UserCountLink>
         ),
       }),
@@ -235,7 +235,11 @@ function Companies() {
             onClick={() => navigate(getCompanyEditRoute(row.original.id))}
             color={theme.color.text.accent}
           >
-            <PencilIcon label="edit icon" width={16} height={16} />
+            <PencilIcon
+              label={`Edit ${row.original.name}`}
+              width={16}
+              height={16}
+            />
           </Button>
         ),
       }),

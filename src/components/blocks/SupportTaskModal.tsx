@@ -6,7 +6,6 @@ import {
   CardFooter,
   CardHeader,
   CardSizes,
-  Modal,
   TextArea,
   TextInput,
 } from '@a-little-world/little-world-design-system';
@@ -16,6 +15,7 @@ import styled from 'styled-components';
 import { AssigneeUser } from '../../api/supportTasks';
 import { useTaskPriorities } from '../../hooks/useTaskPriorities';
 import { registerInput } from '../../store';
+import Modal from '../atoms/Modal';
 import { DropdownRow } from './Filters';
 
 interface SupportTaskModalParams {
@@ -48,7 +48,11 @@ export default function SupportTaskModal({
   const handleClose = () => {};
 
   return (
-    <Modal open={open} onClose={() => onClose?.()}>
+    <Modal
+      label="Create New Support Task"
+      open={open}
+      onClose={() => onClose?.()}
+    >
       <Card width={CardSizes.Large}>
         <CardHeader>Create New Support Task</CardHeader>
         <CardContent align="flex-start">

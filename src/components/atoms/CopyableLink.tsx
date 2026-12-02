@@ -66,7 +66,7 @@ export function CopyableLink({
         onClick={copy}
         title={`Copy the link for “${label}”`}
       >
-        <CopyIcon label={`copy link for ${label}`} width={16} height={16} />
+        <CopyIcon label={`Copy link for ${label}`} width={16} height={16} />
       </Button>
     </LinkCell>
   );

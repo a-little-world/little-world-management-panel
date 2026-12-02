@@ -247,25 +247,21 @@ const EditableEmailBlock: React.FC = ({
               variation={ButtonVariations.Icon}
               onClick={() => deleteBlock(index)}
             >
-              <TrashIcon label="delete block" width={16} height={16} />
+              <TrashIcon label="Delete block" width={16} height={16} />
             </DSButton>
             <DSButton
               variation={ButtonVariations.Icon}
               onClick={() => moveBlock(index, index + 1)}
               disabled={index === totalBlocks - 1}
             >
-              <ChevronDownIcon
-                label="shift block down"
-                width={16}
-                height={16}
-              />
+              <ChevronDownIcon label="Move block down" width={16} height={16} />
             </DSButton>
             <DSButton
               variation={ButtonVariations.Icon}
               onClick={() => moveBlock(index, index - 1)}
               disabled={Boolean(!index)}
             >
-              <ChevronUpIcon label="shift block up" width={16} height={16} />
+              <ChevronUpIcon label="Move block up" width={16} height={16} />
             </DSButton>
           </EditActions>
         )}

@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardSizes,
   Label,
-  Modal,
   CheckboxGroup,
   RadioGroup,
   Select,
@@ -26,6 +25,7 @@ import {
   formatLocalDateYmd,
   parseYmdToLocalDate,
 } from '../atoms/DateRangePicker';
+import Modal from '../atoms/Modal';
 
 const FiltersModal = styled(Modal)`
   z-index: 1000;
@@ -272,7 +272,7 @@ const Filters: React.FC<FiltersProps> = ({
   };
 
   return (
-    <FiltersModal open={open} onClose={onClose}>
+    <FiltersModal label="Filters" open={open} onClose={onClose}>
       <Card width={CardSizes.Large}>
         <CardHeader>Filters</CardHeader>
         <CardContent align="flex-start">

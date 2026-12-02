@@ -10,7 +10,6 @@ import {
   CardSizes,
   Loading,
   LoadingSizes,
-  Modal,
   StatusMessage,
   StatusTypes,
   Tag,
@@ -32,6 +31,7 @@ import {
   fetchAdminBanners,
 } from '../../../../api/banners';
 import { BANNERS_ROUTE } from '../../../../router/routes';
+import Modal from '../../../atoms/Modal';
 import {
   ListPanel,
   ListScroll,
@@ -245,7 +245,7 @@ function Banners() {
                             }}
                           >
                             <TrashIcon
-                              label={`delete ${banner.name}`}
+                              label={`Delete ${banner.name}`}
                               width={16}
                               height={16}
                               color={theme.color.status.error}
@@ -262,7 +262,11 @@ function Banners() {
         </TabsContent>
       </Tabs>
 
-      <Modal open={Boolean(bannerToDelete)} onClose={closeDeleteModal}>
+      <Modal
+        label="Delete banner permanently?"
+        open={Boolean(bannerToDelete)}
+        onClose={closeDeleteModal}
+      >
         <Card width={CardSizes.Medium}>
           <CardHeader>Delete banner permanently?</CardHeader>
           <CardContent>

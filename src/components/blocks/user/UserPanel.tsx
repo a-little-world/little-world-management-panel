@@ -232,7 +232,7 @@ const UserPanel = () => {
           appearance={ButtonAppearance.Secondary}
           onClick={onAddToMatching}
         >
-          <PlusIcon label="select user" width={16} height={16} />
+          <PlusIcon width={16} height={16} />
           Add to matching
         </HeaderActionButton>
       ) : undefined,

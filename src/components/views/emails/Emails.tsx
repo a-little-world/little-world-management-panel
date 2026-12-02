@@ -11,7 +11,6 @@ import {
   CardHeader,
   CardSizes,
   Link,
-  Modal,
   StatusMessage,
   StatusTypes,
   Tag,
@@ -54,6 +53,7 @@ import AutoEmailStatusTag, {
 } from '../../atoms/AutoEmailStatusTag';
 import LoadingSpinner from '../../atoms/LoadingSpinner';
 import { usePanelCapabilities } from '../../../helpers/panelCapabilities';
+import Modal from '../../atoms/Modal';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../atoms/Tabs';
 import { DataTable } from '../../blocks/DataTable';
 import EmailLogTab, { EMAIL_LOG_PARAMS } from './EmailLogTab';
@@ -253,7 +253,7 @@ function buildDynamicTemplateColumns({
           onClick={() => onDelete(row.original)}
         >
           <TrashIcon
-            label={`delete ${row.original.template_name}`}
+            label={`Delete ${row.original.template_name}`}
             width={16}
             height={16}
             color={deleteColor}
@@ -540,7 +540,11 @@ const Emails = () => {
         )}
       </Tabs>
 
-      <Modal open={Boolean(templateToDelete)} onClose={closeDeleteModal}>
+      <Modal
+        label="Delete template permanently?"
+        open={Boolean(templateToDelete)}
+        onClose={closeDeleteModal}
+      >
         <Card width={CardSizes.Medium}>
           <CardHeader>Delete template permanently?</CardHeader>
           <CardContent>

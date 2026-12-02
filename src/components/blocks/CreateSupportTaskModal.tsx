@@ -8,7 +8,6 @@ import {
   CardSizes,
   Checkbox,
   Label,
-  Modal,
   Select,
   Text,
   TextArea,
@@ -27,6 +26,7 @@ import {
 } from '../../api/supportTasks';
 import { RED_40 } from '../../constants';
 import { useTaskPriorityList } from '../../hooks/useTaskPriorities';
+import Modal from '../atoms/Modal';
 import UserImage from '../atoms/UserImage';
 import PersonalValue from '../atoms/PersonalValue';
 
@@ -460,7 +460,6 @@ function CreateSupportTaskForm({
                 <AssigneeRow key={user.id}>
                   <Checkbox
                     id={`task-assignee-${user.id}`}
-                    label=""
                     checked={assigneeIds.includes(user.id)}
                     onCheckedChange={() => toggleAssignee(user.id)}
                   />
@@ -522,7 +521,7 @@ export default function CreateSupportTaskModal({
   onCreated,
 }: Props) {
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label="Create support task" open={open} onClose={onClose}>
       <Card width={CardSizes.Large}>
         {open && (
           <CreateSupportTaskForm

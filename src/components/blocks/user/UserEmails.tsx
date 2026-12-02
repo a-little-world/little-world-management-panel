@@ -1,7 +1,6 @@
 import {
   Button,
   ButtonVariations,
-  Modal,
   Text,
   TextTypes,
 } from '@a-little-world/little-world-design-system';
@@ -14,6 +13,7 @@ import useSWR from 'swr';
 import { formatDate, formatTime } from '../../../helpers/date';
 import { dataFetcher } from '../../../store';
 import EmailDeliveryStatusTag from '../../atoms/EmailDeliveryStatusTag';
+import Modal from '../../atoms/Modal';
 import Pagination from '../../atoms/Pagination';
 import {
   Table,
@@ -158,7 +158,11 @@ const UserEmails = ({ user }) => {
           Loading...
         </Text>
       )}
-      <Modal open={Boolean(viewEmail)} onClose={() => setViewEmail(null)}>
+      <Modal
+        label="Email preview"
+        open={Boolean(viewEmail)}
+        onClose={() => setViewEmail(null)}
+      >
         <div className="h-full overflow-scroll rounded-2xl">
           {viewEmail && <div dangerouslySetInnerHTML={{ __html: viewEmail }} />}
         </div>

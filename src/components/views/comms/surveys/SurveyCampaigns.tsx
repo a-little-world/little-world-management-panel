@@ -299,7 +299,7 @@ function SurveyCampaigns() {
                                 title={`Copy the link for “${campaign.name || campaign.slug}”`}
                               >
                                 <CopyIcon
-                                  label={`copy link for ${campaign.name || campaign.slug}`}
+                                  label={`Copy link for ${campaign.name || campaign.slug}`}
                                   width={16}
                                   height={16}
                                 />
@@ -355,7 +355,7 @@ function SurveyCampaigns() {
                             color={theme.color.text.accent}
                           >
                             <PencilIcon
-                              label="edit icon"
+                              label={`Edit ${campaign.name || campaign.slug}`}
                               width={16}
                               height={16}
                             />

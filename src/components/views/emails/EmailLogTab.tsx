@@ -1,7 +1,6 @@
 import {
   Button,
   ButtonVariations,
-  Modal,
   Select,
   Text,
   TextTypes,
@@ -22,6 +21,7 @@ import {
   formatLocalDateYmd,
   parseYmdToLocalDate,
 } from '../../atoms/DateRangePicker';
+import Modal from '../../atoms/Modal';
 import FiltersToolbar from '../../blocks/FiltersToolbar';
 import { DataTable } from '../../blocks/DataTable';
 import { formatDateTime } from '../../../helpers/date';
@@ -262,7 +262,11 @@ const EmailLogTab = () => {
         <DataTable columns={columns} data={emailLogs?.results ?? []} />
       )}
 
-      <Modal open={viewEmail !== null} onClose={() => setViewEmail(null)}>
+      <Modal
+        label="Email preview"
+        open={viewEmail !== null}
+        onClose={() => setViewEmail(null)}
+      >
         {viewEmail && (
           <PreviewFrame title="Email preview" srcDoc={viewEmail} sandbox="" />
         )}

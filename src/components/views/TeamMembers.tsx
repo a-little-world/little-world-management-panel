@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardSizes,
   Button as DsButton,
-  Modal,
   PencilIcon,
   Select,
   Tag,
@@ -30,6 +29,7 @@ import { BLUE_40, RED_40 } from '../../constants';
 import { formatDate, formatTimeDistance } from '../../helpers/date';
 import { useMatchingUsersListData } from '../../store';
 import { Button } from '../atoms/Button';
+import Modal from '../atoms/Modal';
 import UserImage from '../atoms/UserImage';
 import { DataTable } from '../blocks/DataTable';
 import FiltersToolbar from '../blocks/FiltersToolbar';
@@ -309,7 +309,11 @@ export function TeamMembers() {
         </div>
       )}
       {!isLoading && !error && <DataTable columns={columns} data={members} />}
-      <Modal open={editing != null} onClose={closeEditor}>
+      <Modal
+        label={editing ? `Permissions for ${editing.name}` : 'Permissions'}
+        open={editing != null}
+        onClose={closeEditor}
+      >
         <Card width={CardSizes.FullWidth}>
           <CardHeader>
             {editing ? `Permissions for ${editing.name}` : 'Permissions'}

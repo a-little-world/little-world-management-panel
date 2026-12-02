@@ -8,7 +8,6 @@ import {
   Select,
   InfoIcon,
   InputWidth,
-  Modal,
   Text,
   TextInput,
   TextTypes,
@@ -40,6 +39,7 @@ import {
 } from '../../../router/routes';
 import { dataFetcher, registerInput } from '../../../store';
 import LoadingSpinner from '../../atoms/LoadingSpinner';
+import Modal from '../../atoms/Modal';
 import { usePageHeader } from '../../blocks/LayoutHeaderContext';
 import SendEmailSheet from '../../blocks/SendEmailSheet';
 import {
@@ -389,7 +389,11 @@ const CreateNewEmail = () => {
               appearance={ButtonAppearance.Secondary}
               size={ButtonSizes.Large}
             >
-              <InfoIcon width="20" height="20" label="infoIcon" />
+              <InfoIcon
+                width="20"
+                height="20"
+                label="Available dynamic variables"
+              />
             </Button>
           }
           text={`Available dynamic variables:
@@ -645,6 +649,7 @@ const CreateNewEmail = () => {
         </TemplateWrapper>
       </Content>
       <Modal
+        label="Edit link"
         open={isNumber(showHrefEditor)}
         onClose={() => setShowHrefEditor(null)}
       >
