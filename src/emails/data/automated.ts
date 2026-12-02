@@ -2846,6 +2846,74 @@ const automatedEmails = {
       },
     ],
   },
+  // One day after a guest finishes a call in the external session they signed up for.
+  'automatic-emails-grc06': {
+    id: 'automatic-emails-grc06',
+    label: 'GRC06 - External Session Account Offer (Guest)',
+    category_id: EmailCategories.Automated,
+    preview: automatedText['automatic-emails-grc06.preview'],
+    subject: automatedText['automatic-emails-grc06.subject'],
+    content: [
+      {
+        type: ContentTypes.Title,
+        text: automatedText['automatic-emails-grc06.block-1'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-2'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-3'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-4'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-5'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-6'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-7'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-8'],
+      },
+      {
+        type: ContentTypes.Button,
+        text: automatedText['automatic-emails-grc06.block-9'],
+        href: BackendVars.partnerEventAccountUrl,
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-10'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-11'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-12'],
+      },
+      {
+        type: ContentTypes.Button,
+        text: automatedText['automatic-emails-grc06.block-13'],
+        href: BackendVars.donateUrl,
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['automatic-emails-grc06.block-14'],
+      },
+    ],
+  },
 };
 
 export function getAutomatedPatentmatchEmails() {

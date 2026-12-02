@@ -32,9 +32,11 @@ export const BackendVars = {
     '{{ intercultural_communication_training_url }}',
   groupConversationsUrl: '{{ group_conversations_url }}',
   donateUrl: '{{ donate_url }}',
-  // external sessions (Adventsgespräche): the confirmation link and the access link
+  // external sessions (Adventsgespräche): the confirmation link, the access link, and the
+  // day-after link that turns a guest into a full account
   partnerEventVerifyUrl: '{{ verify_url }}',
   partnerEventAccessUrl: '{{ sign_in_url }}',
+  partnerEventAccountUrl: '{{ account_url }}',
 };
 
 export const THEMES = {
