@@ -9,7 +9,6 @@ import {
   CardSizes,
   Loading,
   LoadingSizes,
-  Modal,
   Tag,
   TagAppearance,
   TagSizes,
@@ -42,6 +41,7 @@ import {
   usersWithoutSuccessfulCall,
 } from '../../../helpers/randomCallStats';
 import { dataFetcher } from '../../../store';
+import Modal from '../../atoms/Modal';
 import { PageContainer } from '../../atoms/PageLayout';
 import Stat, { StatCards } from '../../atoms/stats/Stat';
 import {
@@ -669,6 +669,7 @@ function RandomCallManagement({
 
         {/* Reset Confirmation Modal */}
         <Modal
+          label="Reset Random Call Lobby"
           open={showResetConfirm}
           onClose={() => setShowResetConfirm(false)}
         >
@@ -715,7 +716,11 @@ function RandomCallManagement({
         </Modal>
 
         {/* End Lobby Confirmation Modal */}
-        <Modal open={showEndConfirm} onClose={() => setShowEndConfirm(false)}>
+        <Modal
+          label="End Random Call Lobby"
+          open={showEndConfirm}
+          onClose={() => setShowEndConfirm(false)}
+        >
           <Card width={CardSizes.Medium}>
             <CardHeader>End Random Call Lobby</CardHeader>
             <CardContent>

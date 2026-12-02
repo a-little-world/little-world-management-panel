@@ -79,7 +79,7 @@ export function OpenChatConversationRow({
               disabled={deleting}
               aria-label="Delete chat"
             >
-              <TrashIcon label="delete chat" width={14} height={14} />
+              <TrashIcon width={14} height={14} />
             </Button>
           }
         >

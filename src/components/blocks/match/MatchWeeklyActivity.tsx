@@ -5,7 +5,6 @@ import {
   CardFooter,
   CardHeader,
   CardSizes,
-  Modal,
   Text,
   TextTypes,
 } from '@a-little-world/little-world-design-system';
@@ -23,6 +22,7 @@ import {
 } from '../../../helpers/date';
 import { dataFetcher } from '../../../store';
 import LoadingSpinner from '../../atoms/LoadingSpinner';
+import Modal from '../../atoms/Modal';
 import {
   Table,
   TableBody,
@@ -134,7 +134,11 @@ const MatchWeeklyActivityDetailsModal = ({
   }, [data?.messages, user1Id, user2Id]);
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      label={`Week ${week} activity details`}
+      open={open}
+      onClose={onClose}
+    >
       <Card width={CardSizes.Medium}>
         <CardHeader>Week {week} activity details</CardHeader>
         <CardContent align="stretch">

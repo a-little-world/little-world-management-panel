@@ -285,7 +285,7 @@ export const MatchSuccessDocumentation: React.FC = () => {
     <Page>
       <Content>
         <BackLink to={DOCUMENTATION_ROUTE}>
-          <ArrowLeftIcon label="Back to Documentation" width={16} height={16} />
+          <ArrowLeftIcon width={16} height={16} />
           {'Back to Documentation'}
         </BackLink>
         <Header>

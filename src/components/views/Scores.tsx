@@ -5,7 +5,6 @@ import {
   CardHeader,
   CardSizes,
   Select,
-  Modal,
   Popover,
   ProgressBar,
   StatusMessage,
@@ -29,6 +28,7 @@ import {
   useScoresFilterOptions,
   useScoresListData,
 } from '../../store';
+import Modal from '../atoms/Modal';
 import Pagination from '../atoms/Pagination';
 import { ScoresTable } from '../blocks/ScoresTable';
 import Matching from './Matching';
@@ -186,7 +186,7 @@ function MatchingDialog({
   score: any;
 }) {
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label="Match users?" open={open} onClose={onClose}>
       <Card height={'100%'}>
         <CardHeader>Match users?</CardHeader>
         <Matching
@@ -221,7 +221,11 @@ function BurstUpdateDialog({
   }, [open]);
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      label="Do you want to perform a burst update for these users?"
+      open={open}
+      onClose={onClose}
+    >
       <Card width={CardSizes.Medium}>
         <CardHeader>
           Do you want to perform a burst update for these users?
@@ -280,7 +284,7 @@ function ForceResetWarningDialog({
   isSubmitting: boolean;
 }) {
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label="Not all tasks could be cleared" open={open} onClose={onClose}>
       <Card width={CardSizes.Medium}>
         <CardHeader>Not all tasks could be cleared</CardHeader>
         <Text>

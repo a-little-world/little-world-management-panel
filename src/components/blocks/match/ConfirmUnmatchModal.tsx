@@ -5,7 +5,6 @@ import {
   Card,
   CardHeader,
   CardSizes,
-  Modal,
   StatusMessage,
   StatusTypes,
   Text,
@@ -17,6 +16,7 @@ import styled from 'styled-components';
 
 import { removeMatch } from '../../../api/index';
 import { registerInput } from '../../../store';
+import Modal from '../../atoms/Modal';
 
 interface ConfirmRemoveMatchDialogProps {
   dialogOpen: boolean;
@@ -98,7 +98,11 @@ const ConfirmUnmatchModal = ({
   };
 
   return (
-    <Modal open={dialogOpen} onClose={handleOnClose}>
+    <Modal
+      label="Do you want to remove this match?"
+      open={dialogOpen}
+      onClose={handleOnClose}
+    >
       <Card width={CardSizes.Medium}>
         <CardHeader>Do you want to remove this match?</CardHeader>
 

@@ -8,12 +8,13 @@ import {
   CardHeader,
   CardSizes,
   Checkbox,
-  Modal,
   Text,
   TextTypes,
 } from '@a-little-world/little-world-design-system';
 import React from 'react';
 import styled from 'styled-components';
+
+import Modal from '../atoms/Modal';
 
 export const DEFAULT_HEADERS = [
   'email',
@@ -145,7 +146,7 @@ export function DownloadSettingsModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label={title} open={open} onClose={onClose}>
       <Card width={CardSizes.Medium}>
         <CardHeader>{title}</CardHeader>
         <Description>{description}</Description>

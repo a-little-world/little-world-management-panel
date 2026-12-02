@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardSizes,
   Select,
-  Modal,
   CheckboxGroup,
 } from '@a-little-world/little-world-design-system';
 import React, { useEffect, useState } from 'react';
@@ -19,6 +18,7 @@ import {
   TaskFilterKeys,
 } from '../../api/supportTasks';
 import { useTaskPriorityList } from '../../hooks/useTaskPriorities';
+import Modal from '../atoms/Modal';
 
 // ─── Filter keys ──────────────────────────────────────────────────────────────
 
@@ -98,7 +98,7 @@ const SupportTaskFilters: React.FC<SupportTaskFiltersProps> = ({
   ];
 
   return (
-    <FiltersModal open={open} onClose={onClose}>
+    <FiltersModal label="Task Filters" open={open} onClose={onClose}>
       <Card width={CardSizes.Large}>
         <CardHeader>Task Filters</CardHeader>
         <CardContent align="flex-start">

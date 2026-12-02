@@ -202,7 +202,7 @@ const SheetContent = React.forwardRef<
     <StyledSheetContent ref={ref} side={side} {...props}>
       {children}
       <StyledCloseButton>
-        <CloseIcon width="16" height="16" label="close sheet" />
+        <CloseIcon width="16" height="16" label="Close" />
       </StyledCloseButton>
     </StyledSheetContent>
   </SheetPortal>

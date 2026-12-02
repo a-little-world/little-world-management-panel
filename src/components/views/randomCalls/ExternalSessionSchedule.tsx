@@ -5,7 +5,6 @@ import {
   ButtonVariations,
   Loading,
   LoadingSizes,
-  Modal,
   PencilIcon,
   StatusMessage,
   StatusTypes,
@@ -35,6 +34,7 @@ import {
   parseIsoToDate,
 } from '../../../helpers/berlinDates';
 import { CopyableLink, copyResultToast } from '../../atoms/CopyableLink';
+import Modal from '../../atoms/Modal';
 import {
   Description,
   ListPanel,
@@ -284,7 +284,7 @@ function ExternalSessionSchedule() {
             onClick={() => openEdit(row.original)}
             color={theme.color.text.accent}
           >
-            <PencilIcon label="edit icon" width={16} height={16} />
+            <PencilIcon label="Edit session" width={16} height={16} />
           </Button>
         ),
       }),
@@ -320,7 +320,11 @@ function ExternalSessionSchedule() {
         </ListScroll>
       </ListPanel>
 
-      <Modal open={formOpen} onClose={closeForm}>
+      <Modal
+        label={editing ? 'Edit external session' : 'Create external session'}
+        open={formOpen}
+        onClose={closeForm}
+      >
         <ExternalSessionForm
           editingSession={editing}
           companies={data?.companies ?? []}

@@ -4,7 +4,6 @@ import {
   Card,
   CardHeader,
   CardSizes,
-  Modal,
   StatusMessage,
   StatusTypes,
   Text,
@@ -16,6 +15,7 @@ import styled from 'styled-components';
 
 import { reactivateMatch } from '../../../api/index';
 import { registerInput } from '../../../store';
+import Modal from '../../atoms/Modal';
 
 // Matches REACTIVATION_REASON_MIN_LENGTH in the backend, which enforces it too.
 const REASON_MIN_LENGTH = 20;
@@ -112,6 +112,7 @@ const ConfirmReactivateModal = ({
 
   return (
     <Modal
+      label="Reactivate this match?"
       open={dialogOpen}
       {...(isSubmitting
         ? { locked: true as const }

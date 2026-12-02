@@ -375,7 +375,7 @@ const UserChat = ({
                                   circular
                                   height="16px"
                                   width="16px"
-                                  label="message menu icon"
+                                  label="Message options"
                                   color={theme.color.surface.quaternary}
                                 />
                               </Button>
@@ -425,14 +425,14 @@ const UserChat = ({
                       <Time type={TextTypes.Body6}>
                         {message.read ? (
                           <TickDoubleIcon
-                            label="message read icon"
+                            label="Read"
                             color={theme.color.status.info}
                             width="16px"
                             height="16px"
                           />
                         ) : (
                           <TickIcon
-                            label="message unread icon"
+                            label="Not read yet"
                             width="16px"
                             height="16px"
                           />
@@ -549,7 +549,7 @@ const UserChat = ({
                 height="20"
               />
             ) : (
-              <PlusIcon label={'upload attachment'} width="20" height="20" />
+              <PlusIcon label="Add attachment" width="20" height="20" />
             )}
           </AttachmentButton>
           <SendButton
@@ -559,7 +559,7 @@ const UserChat = ({
             variation={ButtonVariations.Circle}
           >
             <SendIcon
-              label={'Send message'}
+              label="Send message"
               color={theme.color.text.reversed}
               width="20"
               height="20"

@@ -173,7 +173,7 @@ export default function SupportTaskAssigneePicker({
               {selectedProfile ? (
                 <>
                   <UserImage
-                    alt={`${selectedProfile.first_name} ${selectedProfile.second_name}`}
+                    alt=""
                     user={selectedProfile}
                     dimensions={{ width: 24, height: 24 }}
                   />
@@ -189,7 +189,7 @@ export default function SupportTaskAssigneePicker({
                 </Text>
               )}
             </TriggerContent>
-            <ChevronDownIcon label="Open assignee options" width="12px" />
+            <ChevronDownIcon width="12px" />
           </Trigger>
         }
       >

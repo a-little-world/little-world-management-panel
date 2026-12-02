@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardSizes,
   InputWidth,
-  Modal,
   PencilIcon,
   Select,
   Tag,
@@ -37,6 +36,7 @@ import {
 import { formatDate, formatEventTime } from '../../../helpers/date';
 import { dataFetcher } from '../../../store';
 import { DatePicker } from '../../atoms/DatePicker';
+import Modal from '../../atoms/Modal';
 import { PageContainer } from '../../atoms/PageLayout';
 import {
   DatePickerContainer,
@@ -279,7 +279,11 @@ function RandomCallSchedule() {
         </Button>
       </Header>
 
-      <Modal open={showLobbyForm} onClose={handleCloseLobbyForm}>
+      <Modal
+        label={editingLobby ? 'Edit Lobby' : 'Create New Lobby'}
+        open={showLobbyForm}
+        onClose={handleCloseLobbyForm}
+      >
         <Card width={CardSizes.Medium}>
           <CardHeader>
             {editingLobby ? 'Edit Lobby' : 'Create New Lobby'}
@@ -484,6 +488,7 @@ function RandomCallSchedule() {
       </Section>
 
       <Modal
+        label="Delete Lobby?"
         open={Boolean(deletingLobby)}
         onClose={() => {
           if (!isDeletingLobby) setDeletingLobby(null);

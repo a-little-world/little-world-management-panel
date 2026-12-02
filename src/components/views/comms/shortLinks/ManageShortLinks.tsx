@@ -11,7 +11,6 @@ import {
   CardSizes,
   Loading,
   LoadingSizes,
-  Modal,
   PencilIcon,
   StatusMessage,
   StatusTypes,
@@ -37,6 +36,7 @@ import {
   updateAdminShortLink,
 } from '../../../../api/shortLinks';
 import { CopyableLink, copyResultToast } from '../../../atoms/CopyableLink';
+import Modal from '../../../atoms/Modal';
 import {
   Description,
   ListPanel,
@@ -365,7 +365,11 @@ function Links() {
                         onClick={() => openEditModal(link)}
                         color={theme.color.text.accent}
                       >
-                        <PencilIcon label="edit icon" width={16} height={16} />
+                        <PencilIcon
+                          label="Edit short link"
+                          width={16}
+                          height={16}
+                        />
                       </Button>
                     </TableCell>
                     <TableCell className="justify-center">
@@ -377,7 +381,7 @@ function Links() {
                         color={theme.color.text.error}
                       >
                         <ArchiveIcon
-                          label="archive icon"
+                          label="Archive short link"
                           width={16}
                           height={16}
                         />
@@ -391,7 +395,11 @@ function Links() {
         </ListScroll>
       </ListPanel>
 
-      <Modal open={formModalOpen} onClose={closeFormModal}>
+      <Modal
+        label={editingLink ? 'Edit short link' : 'Create short link'}
+        open={formModalOpen}
+        onClose={closeFormModal}
+      >
         <LinkForm
           editingLink={editingLink}
           saving={saving}
@@ -401,7 +409,11 @@ function Links() {
         />
       </Modal>
 
-      <Modal open={archiveOpen} onClose={closeArchiveModal}>
+      <Modal
+        label="Archive this short link?"
+        open={archiveOpen}
+        onClose={closeArchiveModal}
+      >
         <Card width={CardSizes.Medium}>
           <CardHeader>Archive this short link?</CardHeader>
           <CardContent marginBottom="32px">

@@ -9,7 +9,6 @@ import {
   CardSizes,
   Checkbox,
   Loading,
-  Modal,
   Select,
   StatusMessage,
   StatusTypes,
@@ -51,6 +50,7 @@ import {
 } from '../../../api/index';
 import { formatCountryOfResidenceOptions } from '../../../helpers/countryOfResidenceOptions';
 import { usePanelCapability } from '../../../helpers/panelCapabilities';
+import Modal from '../../atoms/Modal';
 import ManagementPermissionList from '../ManagementPermissionList';
 import {
   registerInput,
@@ -1194,6 +1194,7 @@ const UserActions = ({
         ]}
       />
       <Modal
+        label="Are you sure you want to delete this user?"
         open={deleteUserModalOpen}
         onClose={() => setDeleteUserModalOpen(false)}
       >
@@ -1228,6 +1229,7 @@ const UserActions = ({
         </Card>
       </Modal>
       <Modal
+        label="Migrate user"
         open={migrateUserModalOpen}
         onClose={() => setMigrateUserModalOpen(false)}
       >

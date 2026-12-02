@@ -398,7 +398,6 @@ function QuizStepCard({
                         onChange={() => onChange(answerIdx)}
                       />
                       <TextInput
-                        label=""
                         placeholder={`Answer ${answerIdx + 1}`}
                         width={InputWidth.Large}
                         cannotError

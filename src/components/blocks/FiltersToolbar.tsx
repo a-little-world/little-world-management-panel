@@ -182,10 +182,11 @@ export const FiltersToolbar: React.FC<FiltersToolbarProps> = ({
                 appearance={ButtonAppearance.Secondary}
                 color={'black'}
               >
-                <DownloadIcon width={16} height={16} label="download icon" />
+                <DownloadIcon width={16} height={16} label="Download" />
               </DSButton>
               <DSButton
                 onClick={onSettingsClick}
+                aria-label="Download settings"
                 disabled={settingsDisabled}
                 variation={ButtonVariations.Circle}
                 appearance={ButtonAppearance.Secondary}
@@ -204,13 +205,14 @@ export const FiltersToolbar: React.FC<FiltersToolbarProps> = ({
                   appearance={ButtonAppearance.Secondary}
                   color={'black'}
                 >
-                  <DownloadIcon width={16} height={16} label="download icon" />
+                  <DownloadIcon width={16} height={16} label="Download" />
                 </DSButton>
               )}
 
               {showSettingsButton && onSettingsClick && (
                 <DSButton
                   onClick={onSettingsClick}
+                  aria-label="Download settings"
                   disabled={settingsDisabled}
                   variation={ButtonVariations.Circle}
                   appearance={ButtonAppearance.Secondary}

@@ -299,8 +299,8 @@ const Email = () => {
                     size={ButtonSizes.Small}
                     onClick={() => setShowBackendPreview(!showBackendPreview)}
                   >
-                    <ArrowLeftIcon height={16} width={16} label="back icon" />{' '}
-                    Back to Email Builder
+                    <ArrowLeftIcon height={16} width={16} /> Back to Email
+                    Builder
                   </Button>
                 )}
               </div>

@@ -628,7 +628,7 @@ function EditBanner() {
                           borderColor={theme.color.text.accent}
                           color={theme.color.text.accent}
                           circular
-                          label="add background image"
+                          label="Add background image"
                         />
                       </AddBackgroundImageButton>
                       {hasBackgroundImage && (
@@ -642,7 +642,7 @@ function EditBanner() {
                           <CloseIcon
                             width={16}
                             height={16}
-                            label="remove background image"
+                            label="Remove background image"
                           />
                         </ClearBackgroundImageButton>
                       )}

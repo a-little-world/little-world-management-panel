@@ -5,7 +5,6 @@ import {
   Card,
   CardSizes,
   Button as DSButton,
-  Modal,
   Text,
   TextInput,
 } from '@a-little-world/little-world-design-system';
@@ -16,6 +15,7 @@ import { useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../../api/helpers';
 import { formatDate } from '../../helpers/date';
 import { useDynamicUserListData, useGlobalState } from '../../store';
+import Modal from '../atoms/Modal';
 import SelectBox from '../atoms/SelectBox';
 import { DataTable } from '../blocks/DataTable';
 import PersonalValue from '../atoms/PersonalValue';
@@ -88,7 +88,7 @@ function CreateListModal({ open, onClose, onSubmit }: CreateListModalProps) {
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label="Create New Dynamic User List" open={open} onClose={onClose}>
       <Card width={CardSizes.Medium}>
         <div className="space-y-4 p-4">
           <Text>Create New Dynamic User List</Text>
@@ -168,7 +168,7 @@ function ModifyListModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label="Modify Dynamic User List" open={open} onClose={onClose}>
       <Card width={CardSizes.Medium}>
         <div className="space-y-4 p-4">
           <Text>Modify Dynamic User List</Text>
@@ -308,7 +308,7 @@ function ViewUsersModal({ open, onClose, list }: ViewUsersModalProps) {
   if (!list) return null;
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal label={list.name} open={open} onClose={onClose}>
       <Card width={CardSizes.Medium}>
         <div className="space-y-4 p-4">
           <div className="flex justify-between items-center">

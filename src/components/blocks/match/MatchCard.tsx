@@ -389,11 +389,7 @@ const MatchCard = (props: MatchCardProps) => {
                   to={MATCH_SUCCESS_DOCUMENTATION_ROUTE}
                   aria-label="How match success is measured"
                 >
-                  <InfoIcon
-                    width={12}
-                    height={12}
-                    label="How match success is measured"
-                  />
+                  <InfoIcon width={12} height={12} />
                 </TokenDocsLink>
               }
             />

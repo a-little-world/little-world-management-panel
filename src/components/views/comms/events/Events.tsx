@@ -4,7 +4,6 @@ import {
   ButtonSizes,
   Loading,
   LoadingSizes,
-  Modal,
   StatusMessage,
   StatusTypes,
   Tag,
@@ -26,6 +25,7 @@ import {
 import { COMMUNITY_EVENT_FREQUENCIES, LANGUAGES } from '../../../../constants';
 import { formatDate, formatEventTime } from '../../../../helpers/date';
 import { calculateNextOccurrence } from '../../../../helpers/events';
+import Modal from '../../../atoms/Modal';
 import {
   ListPanel,
   ListScroll,
@@ -449,7 +449,11 @@ function Events() {
         </TabsContent>
       </Tabs>
 
-      <Modal open={modalOpen} onClose={closeModal}>
+      <Modal
+        label={editingEvent ? 'Edit event' : 'Create event'}
+        open={modalOpen}
+        onClose={closeModal}
+      >
         <EventForm
           editingEvent={editingEvent}
           saving={saving}

@@ -192,14 +192,14 @@ export function OpenChatMessageList({
                   {isSelf &&
                     (message.read ? (
                       <TickDoubleIcon
-                        label="message read icon"
+                        label="Read"
                         color={theme.color.status.info}
                         width="16px"
                         height="16px"
                       />
                     ) : (
                       <TickIcon
-                        label="message unread icon"
+                        label="Not read yet"
                         width="16px"
                         height="16px"
                       />
