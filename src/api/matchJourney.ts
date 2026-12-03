@@ -6,11 +6,14 @@ import type {
 
 export type MatchJourneyMatchType = 'standard' | 'random_call';
 
-export type MatchJourneyV5DefinitionResponse = {
+/** Every match-journey version serves the same shapes; only the partition differs. */
+export type MatchJourneyVersion = 'v5' | 'v6';
+
+export type MatchJourneyDefinitionResponse = {
   definition: PartitionDefinitionPayload;
 };
 
-export type MatchJourneyV5Response = Omit<
+export type MatchJourneyResponse = Omit<
   UserJourneyV5Response,
   'start_date' | 'end_date' | 'user_type'
 > & {
@@ -19,24 +22,27 @@ export type MatchJourneyV5Response = Omit<
   match_type: MatchJourneyMatchType | null;
 };
 
-export type MatchJourneyV5Request = {
+export type MatchJourneyRequest = {
   start_date?: string | null;
   end_date?: string | null;
   match_type?: MatchJourneyMatchType;
 };
 
-export function fetchMatchJourneyV5Definition(): Promise<MatchJourneyV5DefinitionResponse> {
-  return apiFetch<MatchJourneyV5DefinitionResponse>(
-    '/api/matching/users/statistics/match_journey_v5/definition/',
+export function fetchMatchJourneyDefinition(
+  version: MatchJourneyVersion,
+): Promise<MatchJourneyDefinitionResponse> {
+  return apiFetch<MatchJourneyDefinitionResponse>(
+    `/api/matching/users/statistics/match_journey_${version}/definition/`,
     { method: 'GET' },
   );
 }
 
-export function fetchMatchJourneyV5(
-  body: MatchJourneyV5Request = {},
-): Promise<MatchJourneyV5Response> {
-  return apiFetch<MatchJourneyV5Response>(
-    '/api/matching/users/statistics/match_journey_v5/',
+export function fetchMatchJourney(
+  version: MatchJourneyVersion,
+  body: MatchJourneyRequest = {},
+): Promise<MatchJourneyResponse> {
+  return apiFetch<MatchJourneyResponse>(
+    `/api/matching/users/statistics/match_journey_${version}/`,
     {
       method: 'POST',
       body,

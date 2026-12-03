@@ -7,7 +7,7 @@ import {
   Sections,
   useMatchSuccessPageHeader,
 } from './JourneyStyles';
-import MatchJourneyV5Buckets from './MatchJourneyV5Buckets';
+import MatchJourneyBuckets from './MatchJourneyBuckets';
 
 export function MatchJourneyOverview() {
   useMatchSuccessPageHeader();
@@ -20,7 +20,8 @@ export function MatchJourneyOverview() {
         {`All the numbers in these overviews <bold>are live statistics</bold> and are <bold>filtered down to the current users access</bold>.`}
       </Description>
       <Sections>
-        <MatchJourneyV5Buckets />
+        <MatchJourneyBuckets version="v6" />
+        <MatchJourneyBuckets version="v5" />
       </Sections>
     </Container>
   );

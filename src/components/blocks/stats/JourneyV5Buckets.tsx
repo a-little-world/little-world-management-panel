@@ -7,7 +7,11 @@ import * as React from 'react';
 import { styled } from 'styled-components';
 import useSWR from 'swr';
 
-import type { PartitionDefinitionPayload, PartitionRollup } from '../../../api/userJourney';
+import type {
+  PartitionBucket,
+  PartitionDefinitionPayload,
+  PartitionRollup,
+} from '../../../api/userJourney';
 import LoadingSpinner from '../../atoms/LoadingSpinner';
 import {
   JourneyCohortRangePicker,
@@ -25,10 +29,18 @@ import {
   StyledChevron,
   SubBucket,
 } from './JourneyStyles';
+import PartitionGroups from './PartitionGroups';
 
 const BalanceWarning = styled(Text)`
   color: ${({ theme }) => theme.color.text.error};
   margin-top: ${({ theme }) => theme.spacing.xxsmall};
+`;
+
+const PhaseSubtitle = styled(Text).attrs({
+  type: TextTypes.Body6,
+  tag: 'span' as const,
+})`
+  color: ${({ theme }) => theme.color.text.secondary};
 `;
 
 const RollupLine = styled(Text)`
@@ -111,7 +123,7 @@ export type JourneyV5BucketsProps<
 };
 
 /**
- * Shared shape for every V5 journey chart: paint the definition immediately, fill counts
+ * Shared shape for every V5-and-later journey chart: paint the definition immediately, fill counts
  * in as they arrive, offer one cohort segment filter alongside the date range. Domain
  * differences (which field is filtered, how it's labelled, where a bucket drills down
  * to) are all passed in as props — this component owns none of that (conventions §17).
@@ -193,6 +205,18 @@ function JourneyV5Buckets<
   const rollupCounts = data?.rollup_counts;
   const overlapPairs = Object.keys(data?.overlap_counts ?? {}).length;
 
+  const renderBucket = (bucket: PartitionBucket) => (
+    <SubBucket key={bucket.list_id}>
+      •
+      <HoverableLiveListDescription
+        title={bucket.label}
+        description={bucket.description}
+        linkTo={`${listLinkPrefix}${bucket.list_id}${listLinkParams ? `&${listLinkParams}` : ''}`}
+        count={counts?.[bucket.list_id]}
+      />
+    </SubBucket>
+  );
+
   return (
     <Section $fullWidth>
       <SectionTitle type={TextTypes.Body4} tag="h2">
@@ -251,17 +275,18 @@ function JourneyV5Buckets<
                     {`${index + 1} ${phase.title}: `}
                     <Count count={phaseTotal} label="total" />
                   </Text>
-                  {phase.buckets.map(bucket => (
-                    <SubBucket key={bucket.list_id}>
-                      •
-                      <HoverableLiveListDescription
-                        title={bucket.label}
-                        description={bucket.description}
-                        linkTo={`${listLinkPrefix}${bucket.list_id}${listLinkParams ? `&${listLinkParams}` : ''}`}
-                        count={counts?.[bucket.list_id]}
-                      />
-                    </SubBucket>
-                  ))}
+                  {phase.subtitle && (
+                    <PhaseSubtitle>{phase.subtitle}</PhaseSubtitle>
+                  )}
+                  {phase.groups.length ? (
+                    <PartitionGroups
+                      groups={phase.groups}
+                      counts={counts}
+                      renderBucket={renderBucket}
+                    />
+                  ) : (
+                    phase.buckets.map(renderBucket)
+                  )}
                   {phaseRollups.map(rollup => (
                     <RollupLine key={rollup.list_id}>
                       Σ {rollup.label}:{' '}
