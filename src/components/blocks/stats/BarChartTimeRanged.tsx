@@ -3,6 +3,7 @@ import React from 'react';
 import useSWR from 'swr';
 
 import {
+  SIGNUP_FUNNEL_DROPOUTS,
   SIGNUP_FUNNEL_FILTERS,
   SIGNUP_FUNNEL_ID,
   SIGNUP_FUNNEL_MERGE_GROUPS,
@@ -28,6 +29,8 @@ const chartCategories: Array<{
   filters: string[];
   funnelMergeGroups?: FunnelMergeGroup[];
   funnelMode?: 'stage' | 'dropout';
+  /** Stage list id → its dropout list id, drawn as a part of that stage's bar. */
+  funnelDropouts?: Record<string, string>;
 }> = [
   {
     id: SIGNUP_FUNNEL_ID,
@@ -36,6 +39,7 @@ const chartCategories: Array<{
     filters: SIGNUP_FUNNEL_FILTERS,
     funnelMergeGroups: SIGNUP_FUNNEL_MERGE_GROUPS,
     funnelMode: SIGNUP_FUNNEL_MODE,
+    funnelDropouts: SIGNUP_FUNNEL_DROPOUTS,
   },
 ];
 
@@ -178,7 +182,10 @@ export function BarChartTimeRanged({
     React.useState(true);
   // German-level filtering is a cohort gate applied server-side via CohortSpec.
   // The frontend passes include_too_low_german_level; no filter step is removed here.
-  const selectedFilters = category?.filters ?? [];
+  const selectedFilters = [
+    ...(category?.filters ?? []),
+    ...Object.values(category?.funnelDropouts ?? {}),
+  ];
 
   const today = new Date();
   const [startDate, setStartDate] = React.useState('2021-01-01');
@@ -224,6 +231,7 @@ export function BarChartTimeRanged({
     mergeGroups: category?.funnelMergeGroups ?? [],
     bucketMetaMap,
     mode: category?.funnelMode ?? 'dropout',
+    dropouts: category?.funnelDropouts ?? {},
   });
 
   return (
