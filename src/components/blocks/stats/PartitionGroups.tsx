@@ -1,4 +1,4 @@
-import { Text, TextTypes } from '@a-little-world/little-world-design-system';
+import { Text } from '@a-little-world/little-world-design-system';
 import * as React from 'react';
 import { styled } from 'styled-components';
 
@@ -26,7 +26,6 @@ const Summary = styled.summary`
 `;
 
 const GroupTitle = styled(Text).attrs({
-  type: TextTypes.Body6,
   bold: true,
   tag: 'span' as const,
 })`
@@ -58,7 +57,7 @@ type PartitionGroupsProps = {
 };
 
 /**
- * Server-defined layout groups inside a partition phase ("In progress", "Stalled or ended",
+ * Server-defined layout groups inside a partition phase ("Ongoing", "Stalled or ended",
  * …), each with a subtotal of the cells beneath it. Groups never change membership — the
  * phase total still sums the flat cell list. A group the server marks `collapsed` renders
  * as a native `<details>` so its subtotal stays visible while its cells are hidden.

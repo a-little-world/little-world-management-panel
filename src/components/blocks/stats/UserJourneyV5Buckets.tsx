@@ -7,11 +7,11 @@ import {
   type UserJourneyV5Request,
   type UserJourneyV5Response,
 } from '../../../api/userJourney';
+import JourneyV5Buckets from './JourneyBuckets';
 import {
   USER_JOURNEY_DEFAULT_START,
   localTodayYmd,
 } from './JourneyCohortRange';
-import JourneyV5Buckets from './JourneyV5Buckets';
 
 const USER_TYPE_OPTIONS: { value: UserJourneyUserType; label: string }[] = [
   { value: 'volunteer', label: 'Volunteers' },

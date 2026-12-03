@@ -10,7 +10,6 @@ const HoverCardTrigger = styled(HoverCardPrimitive.Trigger)`
   display: flex;
   flex-wrap: nowrap;
   gap: ${({ theme }) => theme.spacing.xsmall};
-  align-items: center;
 `;
 
 const StyledHoverCardContent = styled(HoverCardPrimitive.Content)`

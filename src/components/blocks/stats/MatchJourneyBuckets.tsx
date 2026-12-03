@@ -8,7 +8,7 @@ import {
   type MatchJourneyResponse,
   type MatchJourneyVersion,
 } from '../../../api/matchJourney';
-import JourneyV5Buckets from './JourneyV5Buckets';
+import JourneyBuckets from './JourneyBuckets';
 
 const MATCH_TYPE_OPTIONS: { value: MatchJourneyMatchType; label: string }[] = [
   { value: 'standard', label: 'Standard' },
@@ -33,7 +33,7 @@ function MatchJourneyBuckets({ version }: { version: MatchJourneyVersion }) {
   );
 
   return (
-    <JourneyV5Buckets<MatchJourneyRequest, MatchJourneyResponse>
+    <JourneyBuckets<MatchJourneyRequest, MatchJourneyResponse>
       swrKeyPrefix={`match-journey-${version}`}
       errorLabel={VERSION_LABEL[version]}
       totalLabel="Total summed matches"
