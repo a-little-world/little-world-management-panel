@@ -6,10 +6,24 @@ export type PartitionBucket = {
   description: string;
 };
 
+/** Layout-only grouping of cells. Holds either buckets or nested groups, never both. */
+export type PartitionGroup = {
+  id: string;
+  title: string;
+  /** Rendering default only: the group starts closed. */
+  collapsed: boolean;
+  buckets: PartitionBucket[];
+  groups: PartitionGroup[];
+};
+
 export type PartitionPhase = {
   id: string;
   title: string;
+  subtitle: string;
+  /** Every cell of the phase, flat and in display order — what the phase total sums. */
   buckets: PartitionBucket[];
+  /** Layout tree over the same cells; empty when the phase is drawn flat. */
+  groups: PartitionGroup[];
 };
 
 export type PartitionRollup = {

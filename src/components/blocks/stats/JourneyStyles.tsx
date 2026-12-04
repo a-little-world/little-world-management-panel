@@ -66,39 +66,59 @@ export const Description = styled(Text)`
   margin-bottom: ${({ theme }) => theme.spacing.large};
 `;
 
+// Two shared rows (header, body) that every phase column subgrids into, so the tallest
+// header sets the height for all of them and their bottom borders line up.
 export const BucketsContainer = styled.ul`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing.large};
-  margin-top: ${({ theme }) => theme.spacing.small};
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto 1fr;
+  column-gap: ${({ theme }) => theme.spacing.large};
+  row-gap: ${({ theme }) => theme.spacing.xxsmall};
+  margin: ${({ theme }) => theme.spacing.small} 0;
 `;
 
 export const Bucket = styled.li`
-  gap: ${({ theme }) => theme.spacing.xxsmall};
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+`;
+
+export const BucketBody = styled.div`
   display: flex;
   flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.xxsmall};
 `;
 
 export const SubBucket = styled.li`
   gap: ${({ theme }) => theme.spacing.xxsmall};
   display: flex;
-  align-items: center;
 `;
 
 export const StyledChevron = styled(ChevronRightIcon)`
+  grid-row: 1;
+  align-self: center;
   color: ${({ theme }) => theme.color.text.accent};
 `;
 
 // `count` is optional on purpose: these overviews render their structure before the
 // counts arrive, and an absent number shows an inline spinner in place of that one value.
-export const Count = ({ count, label }: { count?: number; label?: string }) => {
+export const Count = ({
+  className,
+  count,
+  label,
+}: {
+  className?: string;
+  count?: number;
+  label?: string;
+}) => {
   if (isNumber(count))
     return (
-      <Text tag="span" bold={!!label}>
+      <Text className={className} tag="span" bold={!!label}>
         {label ? `${label}: ${count}` : `(${count})`}
       </Text>
     );
 
-  return <LoadingSpinner inline />;
+  return <LoadingSpinner className={className} inline />;
 };
 
 export function HoverableLiveListDescription({
