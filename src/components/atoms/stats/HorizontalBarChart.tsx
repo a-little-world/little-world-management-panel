@@ -29,7 +29,7 @@ const getDefaultColor = (total: number, index: number) => {
 };
 
 const NAME_COLUMN_MIN_WIDTH = '160px';
-const NAME_COLUMN_MAX_WIDTH = '280px';
+const BAR_COLUMN_MIN_WIDTH = '240px';
 
 const ChartWrapper = styled.div`
   width: 100%;
@@ -38,11 +38,12 @@ const ChartWrapper = styled.div`
 const Grid = styled.div`
   display: grid;
   width: 100%;
-  /* Name column is capped and wraps, so the bars (the point of the chart) get
-     the remaining width instead of the longest description dictating the layout. */
+  /* Space goes to the name/description column first: it grows up to its
+     single-line width, and only wraps once the bar is down to its minimum.
+     The bar takes whatever is left. */
   grid-template-columns:
-    minmax(${NAME_COLUMN_MIN_WIDTH}, ${NAME_COLUMN_MAX_WIDTH})
-    max-content minmax(0, 1fr) max-content;
+    minmax(${NAME_COLUMN_MIN_WIDTH}, max-content)
+    max-content minmax(${BAR_COLUMN_MIN_WIDTH}, 1fr) max-content;
   margin-bottom: ${({ theme }) => theme.spacing.small};
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xsmall};

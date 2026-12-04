@@ -1,4 +1,5 @@
 import {
+  InfoIcon,
   Select,
   Text,
   TextTypes,
@@ -259,17 +260,20 @@ export function BarChartTimeRanged({
     },
   );
 
+  // w-full: Card centres itself with mx-auto, which would otherwise shrink it
+  // to its content inside the dashboard's flex column.
   return (
-    <Card className="">
+    <Card className="w-full">
       <CardHeader>
-        <div className="flex justify-between items-center">
-          <span>{category?.title}</span>
-        </div>
-        <p className="text-xs text-muted-foreground mt-1">
+        <Text tag="h3" type={TextTypes.Body3}>
+          {category?.title}
+        </Text>
+        <Text className="flex items-center gap-2">
+          <InfoIcon width={12} height={12} />
           Includes all users that created an account from {startDate} to{' '}
           {endDate}. Guest accounts are not included.
-        </p>
-        {summaryText ? <Text type={TextTypes.Body6}>{summaryText}</Text> : null}
+        </Text>
+        {summaryText ? <Text>{summaryText}</Text> : null}
         <div className="flex flex-row items-center gap-4 mt-3">
           {displayTimeSelection && (
             <div className="flex-1">

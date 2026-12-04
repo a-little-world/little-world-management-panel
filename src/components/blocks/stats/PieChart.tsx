@@ -33,20 +33,29 @@ export function PieChart({
 }) {
   const totalVisitors = chartData.reduce((acc, { count }) => acc + count, 0);
 
-  console.log('TOTAL VISITORS', totalVisitors, chartData);
+  // Recharts 3 passes our own data row as `entry.payload` (Recharts 2 passed the
+  // sector, which carried `percent`), so the share is computed from the total here.
   const renderLegend = props => {
     const { payload } = props;
-
-    console.log({ payload });
     return (
       <ul className="flex flex-col gap-2">
-        {payload.map((entry, index) => (
-          <Text bold center tag="li" key={`item-${index}`} color={entry.color}>
-            {`${Math.floor(entry.payload.percent * 100)}% ${entry.value} (${
-              entry.payload.count
-            })`}
-          </Text>
-        ))}
+        {payload.map((entry, index) => {
+          const count = Number(entry.payload?.count ?? 0);
+          const percent = (
+            totalVisitors > 0 ? (count / totalVisitors) * 100 : 0
+          ).toFixed(2);
+          return (
+            <Text
+              bold
+              center
+              tag="li"
+              key={`item-${index}`}
+              color={entry.color}
+            >
+              {`${percent}% ${entry.value} (${count})`}
+            </Text>
+          );
+        })}
       </ul>
     );
   };
