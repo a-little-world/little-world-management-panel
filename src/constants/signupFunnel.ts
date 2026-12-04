@@ -39,6 +39,16 @@ export const SIGNUP_FUNNEL_DROPOUTS: Record<string, string> = {
   funnel__onboarding_started: 'funnel__deleted_before_onboarded',
 };
 
+/**
+ * Cohort totals shown above the chart, never as bars (``FunnelDefinition.summary_list_ids``).
+ * The bars only show accounts deleted before completing onboarding; this line also
+ * shows those deleted after it, who count as onboarded.
+ */
+export const SIGNUP_FUNNEL_DELETED_SUMMARY = {
+  total: 'funnel__deleted',
+  afterOnboarding: 'funnel__deleted_after_onboarding',
+} as const;
+
 /** Stage funnel has no merge groups — onboarding started is one stage query. */
 export const SIGNUP_FUNNEL_MERGE_GROUPS: FunnelMergeGroup[] = [];
 
@@ -71,6 +81,16 @@ export const USER_SIGNUP_FUNNEL_BUCKET_META: Record<string, BucketDisplayMeta> =
     funnel__onboarded: {
       label: 'Onboarded users',
       description: 'Users who completed onboarding.',
+    },
+    funnel__deleted: {
+      label: 'Deleted accounts',
+      description:
+        'All deleted accounts in the cohort, whatever stage they reached.',
+    },
+    funnel__deleted_after_onboarding: {
+      label: 'Deleted after onboarding',
+      description:
+        'Deleted accounts that had completed onboarding. They count as onboarded.',
     },
     funnel__deleted_before_email_verification: {
       label: 'Users deleted before email verification',

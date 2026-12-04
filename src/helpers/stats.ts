@@ -12,7 +12,7 @@ export type FunnelMergeGroup = {
   label: string;
 };
 
-type RawBucket = { name: string; count: number };
+export type RawBucket = { name: string; count: number };
 
 type MergedFunnelRow = {
   name: string;
@@ -166,6 +166,24 @@ export function modifyData(
 }
 
 /**
+ * "663 deleted accounts in this cohort: 252 before completing onboarding (red on
+ * the bars), 411 after (counted as onboarded)." Null when the counts are missing.
+ */
+export function deletedSummaryText(
+  buckets: RawBucket[],
+  ids: { total: string; afterOnboarding: string },
+): string | null {
+  const counts = new Map(buckets.map(b => [b.name, b.count]));
+  const total = counts.get(ids.total);
+  const after = counts.get(ids.afterOnboarding);
+  if (total === undefined || after === undefined) return null;
+  return (
+    `${total} deleted accounts in this cohort: ${total - after} before completing ` +
+    `onboarding (red on the bars), ${after} after (counted as onboarded).`
+  );
+}
+
+/**
  * Share as a percent with one decimal. A positive count never reads as 0%:
  * anything under 0.1% is shown as "<0.1%".
  */
@@ -242,10 +260,7 @@ export function modifyDataToPercentages(data: RawBucket[]) {
   var summed = 0;
   data.forEach((item, index) => {
     //console.log("ITEM", item);
-    if (
-      item.name !== 'all' &&
-      item.name !== 'funnel__all'
-    ) {
+    if (item.name !== 'all' && item.name !== 'funnel__all') {
       modifiedData.push({
         name: item.name,
         count: parseFloat(((item.count / topCount) * 100).toFixed(2)),

@@ -1,8 +1,13 @@
-import { Select } from '@a-little-world/little-world-design-system';
+import {
+  Select,
+  Text,
+  TextTypes,
+} from '@a-little-world/little-world-design-system';
 import React from 'react';
 import useSWR from 'swr';
 
 import {
+  SIGNUP_FUNNEL_DELETED_SUMMARY,
   SIGNUP_FUNNEL_DROPOUTS,
   SIGNUP_FUNNEL_FILTERS,
   SIGNUP_FUNNEL_ID,
@@ -11,7 +16,12 @@ import {
   SIGNUP_FUNNEL_TITLE,
   USER_SIGNUP_FUNNEL_BUCKET_META,
 } from '../../../constants/signupFunnel';
-import { FunnelMergeGroup, modifyData } from '../../../helpers/stats';
+import {
+  deletedSummaryText,
+  FunnelMergeGroup,
+  modifyData,
+  type RawBucket,
+} from '../../../helpers/stats';
 import { cratePostFetcher } from '../../../store';
 import { Card, CardContent, CardHeader } from '../../atoms/Card';
 import { DatePicker } from '../../atoms/DatePicker';
@@ -31,6 +41,8 @@ const chartCategories: Array<{
   funnelMode?: 'stage' | 'dropout';
   /** Stage list id → its dropout list id, drawn as a part of that stage's bar. */
   funnelDropouts?: Record<string, string>;
+  /** Cohort totals shown above the chart, never as bars. */
+  deletedSummary?: { total: string; afterOnboarding: string };
 }> = [
   {
     id: SIGNUP_FUNNEL_ID,
@@ -40,6 +52,7 @@ const chartCategories: Array<{
     funnelMergeGroups: SIGNUP_FUNNEL_MERGE_GROUPS,
     funnelMode: SIGNUP_FUNNEL_MODE,
     funnelDropouts: SIGNUP_FUNNEL_DROPOUTS,
+    deletedSummary: SIGNUP_FUNNEL_DELETED_SUMMARY,
   },
 ];
 
@@ -185,6 +198,7 @@ export function BarChartTimeRanged({
   const selectedFilters = [
     ...(category?.filters ?? []),
     ...Object.values(category?.funnelDropouts ?? {}),
+    ...Object.values(category?.deletedSummary ?? {}),
   ];
 
   const today = new Date();
@@ -227,12 +241,23 @@ export function BarChartTimeRanged({
     return <div>Error: {errorMessage}</div>;
   }
 
-  const modifiedData = modifyData(data?.buckets ?? [], {
-    mergeGroups: category?.funnelMergeGroups ?? [],
-    bucketMetaMap,
-    mode: category?.funnelMode ?? 'dropout',
-    dropouts: category?.funnelDropouts ?? {},
-  });
+  const summaryIds = new Set<string>(
+    Object.values(category?.deletedSummary ?? {}),
+  );
+  const buckets: RawBucket[] = data?.buckets ?? [];
+  const summaryText = category?.deletedSummary
+    ? deletedSummaryText(buckets, category.deletedSummary)
+    : null;
+
+  const modifiedData = modifyData(
+    buckets.filter(bucket => !summaryIds.has(bucket.name)),
+    {
+      mergeGroups: category?.funnelMergeGroups ?? [],
+      bucketMetaMap,
+      mode: category?.funnelMode ?? 'dropout',
+      dropouts: category?.funnelDropouts ?? {},
+    },
+  );
 
   return (
     <Card className="">
@@ -244,6 +269,7 @@ export function BarChartTimeRanged({
           Includes all users that created an account from {startDate} to{' '}
           {endDate}. Guest accounts are not included.
         </p>
+        {summaryText ? <Text type={TextTypes.Body6}>{summaryText}</Text> : null}
         <div className="flex flex-row items-center gap-4 mt-3">
           {displayTimeSelection && (
             <div className="flex-1">

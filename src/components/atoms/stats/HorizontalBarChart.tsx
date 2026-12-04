@@ -28,6 +28,9 @@ const getDefaultColor = (total: number, index: number) => {
   return color;
 };
 
+const NAME_COLUMN_MIN_WIDTH = '160px';
+const NAME_COLUMN_MAX_WIDTH = '280px';
+
 const ChartWrapper = styled.div`
   width: 100%;
 `;
@@ -35,7 +38,11 @@ const ChartWrapper = styled.div`
 const Grid = styled.div`
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(max-content, 1fr) max-content 4fr max-content;
+  /* Name column is capped and wraps, so the bars (the point of the chart) get
+     the remaining width instead of the longest description dictating the layout. */
+  grid-template-columns:
+    minmax(${NAME_COLUMN_MIN_WIDTH}, ${NAME_COLUMN_MAX_WIDTH})
+    max-content minmax(0, 1fr) max-content;
   margin-bottom: ${({ theme }) => theme.spacing.small};
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xsmall};
@@ -49,6 +56,8 @@ const NameColumn = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
 `;
 
 const Name = styled(Text)`
@@ -91,7 +100,11 @@ const FilledBar = styled.div<{ $color?: string; $percentage: number }>`
   box-sizing: border-box;
 `;
 
-/** Same shell as FilledBar: pill shape, flex row, right-aligned label area — segment colors live in SegmentTrack */
+/**
+ * Same shell as FilledBar. The segments fill its whole width and the percentage is
+ * laid over them; a label beside the track would leave the end of the bar unfilled,
+ * so the fill would stop short of the percentage it shows.
+ */
 const SegmentedFilledBar = styled.div<{ $percentage: number }>`
   position: absolute;
   top: 0;
@@ -100,19 +113,13 @@ const SegmentedFilledBar = styled.div<{ $percentage: number }>`
   width: ${({ $percentage }) => $percentage}%;
   border-radius: 15px;
   overflow: hidden;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  padding-right: ${({ theme }) => theme.spacing.small};
   color: white;
   font-weight: bold;
-  box-sizing: border-box;
 `;
 
 const SegmentTrack = styled.div`
-  flex: 1 1 auto;
-  min-width: 0;
-  align-self: stretch;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -128,8 +135,10 @@ const BarSegment = styled.div<{
 `;
 
 const BarPercentageLabel = styled.span`
-  flex-shrink: 0;
-  margin-left: ${({ theme }) => theme.spacing.xsmall};
+  position: absolute;
+  top: 50%;
+  right: ${({ theme }) => theme.spacing.small};
+  transform: translateY(-50%);
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
 `;
 
