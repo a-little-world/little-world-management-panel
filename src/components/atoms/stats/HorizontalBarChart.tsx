@@ -2,6 +2,7 @@ import { Text, TextTypes } from '@a-little-world/little-world-design-system';
 import React from 'react';
 import styled from 'styled-components';
 
+import { RED_40 } from '../../../constants';
 import type { FunnelBarSegment } from '../../../helpers/stats';
 
 export interface BarData {
@@ -12,7 +13,9 @@ export interface BarData {
   percentage: number;
   label?: string;
   longDescription?: string;
-  /** When set (e.g. merged funnel step), the filled bar is split by share of each part */
+  /** Extra line under the description (e.g. the stage's deleted accounts) */
+  detail?: string;
+  /** When set (merged funnel step, stage dropout), the filled bar is split by share of each part */
   segments?: FunnelBarSegment[];
 }
 
@@ -25,6 +28,9 @@ const getDefaultColor = (total: number, index: number) => {
   return color;
 };
 
+const NAME_COLUMN_MIN_WIDTH = '160px';
+const BAR_COLUMN_MIN_WIDTH = '240px';
+
 const ChartWrapper = styled.div`
   width: 100%;
 `;
@@ -32,7 +38,12 @@ const ChartWrapper = styled.div`
 const Grid = styled.div`
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(max-content, 1fr) max-content 4fr max-content;
+  /* Space goes to the name/description column first: it grows up to its
+     single-line width, and only wraps once the bar is down to its minimum.
+     The bar takes whatever is left. */
+  grid-template-columns:
+    minmax(${NAME_COLUMN_MIN_WIDTH}, max-content)
+    max-content minmax(${BAR_COLUMN_MIN_WIDTH}, 1fr) max-content;
   margin-bottom: ${({ theme }) => theme.spacing.small};
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xsmall};
@@ -46,6 +57,8 @@ const NameColumn = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
 `;
 
 const Name = styled(Text)`
@@ -56,6 +69,11 @@ const Name = styled(Text)`
 const Description = styled(Text)`
   margin: 0;
   color: ${({ theme }) => theme.color.text.tertiary};
+`;
+
+const Detail = styled(Text)`
+  margin: 0;
+  color: ${RED_40};
 `;
 
 const BarContainer = styled.div`
@@ -83,7 +101,11 @@ const FilledBar = styled.div<{ $color?: string; $percentage: number }>`
   box-sizing: border-box;
 `;
 
-/** Same shell as FilledBar: pill shape, flex row, right-aligned label area — segment colors live in SegmentTrack */
+/**
+ * Same shell as FilledBar. The segments fill its whole width and the percentage is
+ * laid over them; a label beside the track would leave the end of the bar unfilled,
+ * so the fill would stop short of the percentage it shows.
+ */
 const SegmentedFilledBar = styled.div<{ $percentage: number }>`
   position: absolute;
   top: 0;
@@ -92,19 +114,13 @@ const SegmentedFilledBar = styled.div<{ $percentage: number }>`
   width: ${({ $percentage }) => $percentage}%;
   border-radius: 15px;
   overflow: hidden;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  padding-right: ${({ theme }) => theme.spacing.small};
   color: white;
   font-weight: bold;
-  box-sizing: border-box;
 `;
 
 const SegmentTrack = styled.div`
-  flex: 1 1 auto;
-  min-width: 0;
-  align-self: stretch;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -120,8 +136,10 @@ const BarSegment = styled.div<{
 `;
 
 const BarPercentageLabel = styled.span`
-  flex-shrink: 0;
-  margin-left: ${({ theme }) => theme.spacing.xsmall};
+  position: absolute;
+  top: 50%;
+  right: ${({ theme }) => theme.spacing.small};
+  transform: translateY(-50%);
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
 `;
 
@@ -169,18 +187,16 @@ function getSegmentColor(segmentIndex: number, segmentCount: number) {
   return SEGMENT_COLORS[Math.round(t * maxIdx)];
 }
 
-function renderBarFill(
-  item: BarData,
-  index: number,
-  totalRows: number,
-  splitBarsEnabled?: boolean,
-) {
+function renderBarFill(item: BarData, index: number, totalRows: number) {
   const pct = item.percentage;
   const baseColor = item.color || getDefaultColor(totalRows, index);
   const visible =
     item.segments?.filter(s => s.count > 0 && s.fraction > 0) ?? [];
+  // Segments that name a color (e.g. deleted accounts) are drawn against the
+  // bar's own color; segments with none (merged steps) share a gradient.
+  const hasExplicitColors = visible.some(s => s.color);
 
-  if (splitBarsEnabled && visible.length >= 2) {
+  if (visible.length >= 2) {
     return (
       <SegmentedFilledBar $percentage={pct}>
         <SegmentTrack>
@@ -188,7 +204,12 @@ function renderBarFill(
             <BarSegment
               key={`${seg.label}-${si}`}
               $flex={seg.fraction}
-              $color={getSegmentColor(si, visible.length)}
+              $color={
+                seg.color ??
+                (hasExplicitColors
+                  ? baseColor
+                  : getSegmentColor(si, visible.length))
+              }
               title={`${seg.label}: ${seg.count}`}
             />
           ))}
@@ -198,8 +219,10 @@ function renderBarFill(
     );
   }
 
+  // One segment left: draw the bar whole, in that segment's color if it names one
+  // (e.g. every account in the stage was deleted there).
   return (
-    <FilledBar $percentage={pct} $color={baseColor}>
+    <FilledBar $percentage={pct} $color={visible[0]?.color ?? baseColor}>
       {pct}%
     </FilledBar>
   );
@@ -225,6 +248,9 @@ const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
                 <Description type={TextTypes.Body6}>
                   {item.description}
                 </Description>
+              ) : null}
+              {item.detail ? (
+                <Detail type={TextTypes.Body6}>{item.detail}</Detail>
               ) : null}
             </NameColumn>
             <CountColumn>{item.count}</CountColumn>

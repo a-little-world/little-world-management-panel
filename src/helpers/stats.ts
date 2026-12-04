@@ -1,3 +1,8 @@
+import { RED_40 } from '../constants';
+
+/** Fill for the part of a stage bar that left by deleting the account. */
+const DELETED_SEGMENT_COLOR = RED_40;
+
 /**
  * Consecutive API bucket rows merged into one funnel step (single cumulative subtraction).
  * `label` is the row title; segment labels come from bucketMetaMap via bucket keys.
@@ -7,7 +12,7 @@ export type FunnelMergeGroup = {
   label: string;
 };
 
-type RawBucket = { name: string; count: number };
+export type RawBucket = { name: string; count: number };
 
 type MergedFunnelRow = {
   name: string;
@@ -64,6 +69,8 @@ export type FunnelBarSegment = {
   label: string;
   count: number;
   fraction: number;
+  /** Explicit fill; segments without one use the bar's own color. */
+  color?: string;
 };
 
 export type FunnelBarRow = {
@@ -72,6 +79,8 @@ export type FunnelBarRow = {
   longDescription: string;
   percentage: number;
   description?: string;
+  /** Extra line under the description (e.g. the stage's deleted accounts). */
+  detail?: string;
   segments?: FunnelBarSegment[];
 };
 
@@ -87,12 +96,19 @@ export function modifyData(
     bucketMetaMap?: Record<string, BucketDisplayMeta>;
     /** stage = bar shows membership count; dropout = bar shows remaining after subtract */
     mode?: 'stage' | 'dropout';
+    /** Stage funnels only: stage list id → its dropout list id (a part of that bar). */
+    dropouts?: Record<string, string>;
   } = {},
 ): FunnelBarRow[] {
-  const { mergeGroups = [], bucketMetaMap = {}, mode = 'dropout' } = options;
+  const {
+    mergeGroups = [],
+    bucketMetaMap = {},
+    mode = 'dropout',
+    dropouts = {},
+  } = options;
 
   if (mode === 'stage') {
-    return modifyStageData(data, bucketMetaMap);
+    return modifyStageData(data, bucketMetaMap, dropouts);
   }
 
   const mergedInput = mergeConsecutiveBuckets(data, mergeGroups);
@@ -149,24 +165,87 @@ export function modifyData(
   return modifiedData;
 }
 
-/** Stage funnel: each bar is the membership count of that stage. */
+/**
+ * "663 deleted accounts in this cohort: 252 before completing onboarding (red on
+ * the bars), 411 after (counted as onboarded)." Null when the counts are missing.
+ */
+export function deletedSummaryText(
+  buckets: RawBucket[],
+  ids: { total: string; afterOnboarding: string },
+): string | null {
+  const counts = new Map(buckets.map(b => [b.name, b.count]));
+  const total = counts.get(ids.total);
+  const after = counts.get(ids.afterOnboarding);
+  if (total === undefined || after === undefined) return null;
+  return (
+    `${total} deleted accounts in this cohort: ${total - after} before completing ` +
+    `onboarding (red on the bars), ${after} after (counted as onboarded).`
+  );
+}
+
+/**
+ * Share as a percent with one decimal. A positive count never reads as 0%:
+ * anything under 0.1% is shown as "<0.1%".
+ */
+function formatShare(count: number, share: number): string {
+  const pct = share * 100;
+  if (count > 0 && pct < 0.1) return '<0.1%';
+  return `${Number(pct.toFixed(1))}%`;
+}
+
+/**
+ * Stage funnel: each bar is the membership count of that stage.
+ *
+ * A stage's dropout (e.g. accounts deleted at that stage) is a subset of the
+ * stage, so it is drawn as a part of the bar, never as a bar of its own —
+ * a separate bar would break the funnel's monotonic shape. Dropout rows in
+ * ``data`` are consumed here and not rendered as bars.
+ */
 function modifyStageData(
   data: RawBucket[],
   bucketMetaMap: Record<string, BucketDisplayMeta>,
+  dropouts: Record<string, string>,
 ): FunnelBarRow[] {
   if (!data?.length) return [];
-  const topCount = data[0].count || 1;
+  const counts = new Map(data.map(item => [item.name, item.count]));
+  const dropoutIds = new Set(Object.values(dropouts));
+  const stages = data.filter(item => !dropoutIds.has(item.name));
+  const topCount = stages[0]?.count || 1;
 
-  return data.map(item => {
+  return stages.map(item => {
     const meta = bucketMetaMap[item.name];
     const percentage = Math.round((item.count / topCount) * 100);
-    return {
+    const row: FunnelBarRow = {
       name: meta?.label ?? item.name,
       count: item.count,
       percentage,
       description: meta?.description,
       longDescription: `${item.name} (${item.count}) = ${percentage}% of cohort`,
     };
+
+    const dropoutId = dropouts[item.name];
+    const dropoutCount = dropoutId ? counts.get(dropoutId) : undefined;
+    if (dropoutId && dropoutCount !== undefined) {
+      const dropoutLabel = bucketMetaMap[dropoutId]?.label ?? dropoutId;
+      const share = item.count > 0 ? dropoutCount / item.count : 0;
+      row.detail = `${dropoutLabel}: ${dropoutCount} (${formatShare(dropoutCount, share)} of this stage)`;
+      row.segments = [
+        {
+          // Not "not deleted": this includes accounts deleted at a later stage, and
+          // on Onboarding started, accounts painted on an earlier bar.
+          label: 'Others who reached this stage',
+          count: item.count - dropoutCount,
+          fraction: 1 - share,
+        },
+        {
+          label: dropoutLabel,
+          count: dropoutCount,
+          fraction: share,
+          color: DELETED_SEGMENT_COLOR,
+        },
+      ];
+    }
+    return row;
   });
 }
 
@@ -181,10 +260,7 @@ export function modifyDataToPercentages(data: RawBucket[]) {
   var summed = 0;
   data.forEach((item, index) => {
     //console.log("ITEM", item);
-    if (
-      item.name !== 'all' &&
-      item.name !== 'funnel__all'
-    ) {
+    if (item.name !== 'all' && item.name !== 'funnel__all') {
       modifiedData.push({
         name: item.name,
         count: parseFloat(((item.count / topCount) * 100).toFixed(2)),
