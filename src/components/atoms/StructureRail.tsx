@@ -239,7 +239,7 @@ const StructureRail = ({
   addLabel = 'Add chapter',
   untitledLabel = 'Untitled chapter',
   emptyLabel = 'No chapters yet. Add one below.',
-  footerNote = 'Saves are manual — use Save changes above.',
+  footerNote = 'Saves are manual — use the "Save" button above.',
 }: StructureRailProps) => (
   <RailPanel>
     <RailTop>
