@@ -1109,6 +1109,75 @@ const automatedEmails = {
       },
     ],
   },
+  // One-off (Dec 2026): M061 adapted for volunteers who were already success-idle before M061
+  // launched. Sent by `manage.py send_volunteer_thanks_2026`, not by a scheduled task.
+  'oneoff-volunteer-thanks-2026': {
+    id: 'oneoff-volunteer-thanks-2026',
+    label: 'One-off 2026 - Volunteer Thanks & Reactivation',
+    category_id: EmailCategories.Automated,
+    preview: automatedText['oneoff-volunteer-thanks-2026.preview'],
+    subject: automatedText['oneoff-volunteer-thanks-2026.subject'],
+    content: [
+      {
+        type: ContentTypes.Title,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-1'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-2'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-3'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-4'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-5'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-6'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-7'],
+      },
+      {
+        type: ContentTypes.Button,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-8'],
+        href: BackendVars.activateSearchingUrl,
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-9'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-10'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-11'],
+      },
+      {
+        type: ContentTypes.Button,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-12'],
+        href: BackendVars.randomCallsUrl,
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-13'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: automatedText['oneoff-volunteer-thanks-2026.block-14'],
+      },
+    ],
+  },
   'automatic-emails-native-app-beta-android': {
     id: 'automatic-emails-native-app-beta-android',
     label: 'Native App Beta Invite (Android)',
