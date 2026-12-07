@@ -14,8 +14,6 @@ import {
   PencilIcon,
   StatusMessage,
   StatusTypes,
-  Tag,
-  TagAppearance,
   Text,
   TextInput,
   TextTypes,
@@ -53,7 +51,7 @@ import {
   TableRow,
 } from '../../../atoms/Table';
 import { usePageHeader } from '../../../blocks/LayoutHeaderContext';
-import LinkForm, { LinkFormValues } from './EditShortLink';
+import LinkForm, { LinkFormValues, tiedToLabel } from './EditShortLink';
 
 const getDefaultFormValues = (): LinkFormValues => ({
   tag: '',
@@ -256,14 +254,10 @@ function Links() {
     <PageContainer>
       <PageHeader>
         <Description>
-          Short links redirect visitors from <code>/links/&lt;tag&gt;/</code> on
-          this site to the destination URL. Enable “home app root” when the link
-          must work from <strong>home.little-world.com</strong>. Query
-          parameters on the incoming request are merged onto the destination URL
-          when the key is not already present (for example campaign{' '}
-          <code>source</code> / <code>s</code>, and optional{' '}
-          <code>user_hash</code> / <code>u</code> / <code>h</code>). Archived
-          links stop redirecting but remain in the database for reporting.
+          Create a short link here whenever you need a URL to share — for a
+          campaign, a partner, or a page. Click Create short link, then copy
+          the finished link from the list. Archiving a link stops it working.
+          Clicks already recorded stay under the Clicks tab.
         </Description>
       </PageHeader>
 
@@ -305,8 +299,8 @@ function Links() {
                   <TableHead>Link</TableHead>
                   <TableHead>Redirects to</TableHead>
                   <TableHead className="w-44 text-center">Clicks</TableHead>
-                  <TableHead className="w-28 text-center">Home root</TableHead>
-                  <TableHead className="w-28 text-center">Tracking</TableHead>
+                  <TableHead className="w-36 text-center">Home address</TableHead>
+                  <TableHead>Tied to</TableHead>
                   <TableHead className="w-44">Updated</TableHead>
                   <TableHead className="w-28 text-left">Edit</TableHead>
                   <TableHead className="w-28 text-left">Archive</TableHead>
@@ -335,27 +329,9 @@ function Links() {
                       {link.click_count}
                     </TableCell>
                     <TableCell className="text-center">
-                      <Tag
-                        appearance={
-                          link.register_at_app_root
-                            ? TagAppearance.success
-                            : TagAppearance.error
-                        }
-                      >
-                        {link.register_at_app_root ? 'Yes' : 'No'}
-                      </Tag>
+                      {link.register_at_app_root ? 'Yes' : 'No'}
                     </TableCell>
-                    <TableCell className="text-center">
-                      <Tag
-                        appearance={
-                          link.tracking_cookies_enabled
-                            ? TagAppearance.success
-                            : TagAppearance.error
-                        }
-                      >
-                        {link.tracking_cookies_enabled ? 'On' : 'Off'}
-                      </Tag>
-                    </TableCell>
+                    <TableCell>{tiedToLabel(link)}</TableCell>
                     <TableCell>{formatDateTime(link.updated_at)}</TableCell>
                     <TableCell className="justify-center">
                       <Button
@@ -418,12 +394,9 @@ function Links() {
           <CardHeader>Archive this short link?</CardHeader>
           <CardContent marginBottom="32px">
             <Text type={TextTypes.Body4}>
-              {archivingLink ? (
-                <>
-                  The URL path <code>/links/{archivingLink.tag}/</code> will
-                  stop redirecting. Analytics from past clicks are retained.
-                </>
-              ) : null}
+              {archivingLink
+                ? `“${archivingLink.tag}” will stop working. Clicks already recorded stay under the Clicks tab.`
+                : null}
             </Text>
           </CardContent>
           <CardFooter align="space-between">

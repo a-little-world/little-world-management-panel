@@ -61,7 +61,7 @@ const Header = () => {
       </TitleGroup>
       <HeaderToolbarActions>
         {actions}
-        {(showMenu || !actions) && <Menu />}
+        {(showMenu || !actions) && <Menu showSearch={!actions} />}
       </HeaderToolbarActions>
     </HeaderContainer>
   );
