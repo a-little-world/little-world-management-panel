@@ -14,6 +14,7 @@ import { capitalize } from 'lodash';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { BuildingOffice2Icon } from '@heroicons/react/20/solid';
 import { formatCompanyLabel } from '../../../api/companies';
 import type { CompanyRef, MatchingPanelUser } from '../../../api/index';
 import { MANAGEMENT_PERMISSION_IS_MAIN_SUPPORT_ACCOUNT } from '../../../constants/managementPermissions';
@@ -29,6 +30,7 @@ import { MATCHING_ROUTE } from '../../../router/routes';
 import { useGlobalState } from '../../../store';
 import DataField from '../../atoms/DataField';
 import MatchesIcons from '../../atoms/MatchesIcons';
+import PersonalValue from '../../atoms/PersonalValue';
 import UserImage from '../../atoms/UserImage';
 import UserAvailability from './UserAvailability';
 import {
@@ -60,13 +62,12 @@ import {
   ViewProfileLink,
 } from './UserCard.styles';
 import UserLanguages from './UserLanguages';
+import type { UserJourney, UserMatches } from './UserProfileSummary';
 import {
   MatchEligibility,
   UserJourneyStatus,
   UserMatchesSummary,
 } from './UserProfileSummary';
-import type { UserJourney, UserMatches } from './UserProfileSummary';
-import PersonalValue from '../../atoms/PersonalValue';
 
 interface UserProfile {
   first_name: string;
@@ -429,6 +430,10 @@ export const UserCard: React.FC<UserCardProps> = ({
           {displayUserName(user)}
         </UserNameContainer>
         <InfoRowWrap>
+          <MetaFieldGroup>
+            <BuildingOffice2Icon width={12} height={12} />
+            <Text bold>{user.state.company?.name}</Text>
+          </MetaFieldGroup>
           <MetaFieldGroup>
             <Text tag="h4" bold>
               Joined:

@@ -63,8 +63,8 @@ export function usePageHeader(config: LayoutHeaderOverride) {
 }
 
 /**
- * Read-only. Header.tsx calls this to get what to render (title, breadcrumbs,
- * actions or default menu). Does not render anything itself.
+ * Read-only. Header.tsx calls this to get what to render. The menu is on
+ * unless a page sets `showMenu: false`. Does not render anything itself.
  */
 export function useLayoutHeader() {
   useSyncExternalStore(subscribeHeader, getHeaderVersion, getHeaderVersion);
@@ -77,6 +77,6 @@ export function useLayoutHeader() {
     title: override?.breadcrumbs?.current ?? override?.title ?? routeTitle,
     breadcrumbs: override?.breadcrumbs,
     actions: override?.actions,
-    showMenu: override?.showMenu,
+    showMenu: override?.showMenu ?? true,
   };
 }
