@@ -1,4 +1,4 @@
-import { Body, Head, Html, Preview } from '@react-email/components';
+import { Body, Head, Html, Preview } from 'react-email';
 import * as React from 'react';
 
 import EmailContent from './EmailContent';

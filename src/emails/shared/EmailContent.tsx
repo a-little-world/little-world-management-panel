@@ -1,4 +1,4 @@
-import { Container, Img, Section, Text } from '@react-email/components';
+import { Container, Img, Section, Text } from 'react-email';
 import React from 'react';
 
 import Footer from './Footer';

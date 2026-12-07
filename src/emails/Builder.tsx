@@ -4,7 +4,7 @@ import {
   Button as DSButton,
   TrashIcon,
 } from '@a-little-world/little-world-design-system';
-import { Heading, Img, Link, Text } from '@react-email/components';
+import { Heading, Img, Link, Text } from 'react-email';
 import { LinkIcon } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 import styled from 'styled-components';
