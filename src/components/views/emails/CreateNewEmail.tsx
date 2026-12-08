@@ -28,7 +28,8 @@ import EmailBuilder, {
 } from '../../../emails/Builder';
 import {
   BackendVars,
-  EMAIL_CATEGORIES,
+  EMAIL_CATEGORIES_ENDPOINT,
+  EmailCategories,
   getUnsubscribeUrl,
 } from '../../../emails/shared/constants';
 import { EmailThemeContext } from '../../../emails/shared/theme';
@@ -288,6 +289,11 @@ const CreateNewEmail = () => {
     {},
   );
 
+  const { data: emailCategories } = useSWR<EmailCategories>(
+    EMAIL_CATEGORIES_ENDPOINT,
+    dataFetcher,
+  );
+
   const {
     watch,
     control,
@@ -312,7 +318,7 @@ const CreateNewEmail = () => {
           content={newEmail}
           preview={''}
           theme={emailTheme}
-          unsubscribeLink={getUnsubscribeUrl(category)}
+          unsubscribeLink={getUnsubscribeUrl(emailCategories, category)}
         />,
       );
 
@@ -566,9 +572,9 @@ const CreateNewEmail = () => {
               value={value}
               error={error?.message}
               label={'Category'}
-              options={map(EMAIL_CATEGORIES, category => ({
-                value: category,
-                label: capitalize(category),
+              options={map(emailCategories, ({ id }) => ({
+                value: id,
+                label: capitalize(id),
               }))}
               onValueChange={val => onChange({ target: { value: val } })}
               placeholder="pick a category"
@@ -643,7 +649,7 @@ const CreateNewEmail = () => {
               openHrefEditor={setShowHrefEditor}
               theme={emailTheme}
               updateText={handleTextUpdate}
-              unsubscribeLink={getUnsubscribeUrl(category)}
+              unsubscribeLink={getUnsubscribeUrl(emailCategories, category)}
             />
           )}
         </TemplateWrapper>
