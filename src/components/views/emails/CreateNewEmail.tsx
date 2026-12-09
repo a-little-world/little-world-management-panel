@@ -307,7 +307,7 @@ const CreateNewEmail = () => {
   const subject = watch('subject');
   const category = watch('category');
   const shouldSave =
-    !templateSaved && subject && templateName && !isEmpty(newEmail);
+    !templateSaved && subject && templateName && category && !isEmpty(newEmail);
   const { emailTheme, setEmailTheme } = React.useContext(EmailThemeContext)!;
 
   const onSaveDynamicTemplate = async () => {
