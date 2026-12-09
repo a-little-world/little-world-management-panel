@@ -5,6 +5,10 @@ import EmailContent from './EmailContent';
 import { THEMES } from './constants';
 import { body } from './styles';
 
+// The emails are written in German; screen readers pronounce them by this language. Body takes
+// its own `lang` (it repeats it on its wrapper cell) and defaults to English, so it is set on both.
+const EMAIL_LANGUAGE = 'de';
+
 interface EmailLayoutProps {
   children: React.ReactNode;
   previewText: string;
@@ -19,7 +23,7 @@ export const EmailLayout = ({
   unsubscribeLink,
 }: EmailLayoutProps) => {
   return (
-    <Html>
+    <Html lang={EMAIL_LANGUAGE}>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="x-apple-disable-message-reformatting" />
@@ -28,7 +32,7 @@ export const EmailLayout = ({
         </style>
       </Head>
       <Preview>{previewText}</Preview>
-      <Body style={body}>
+      <Body style={body} lang={EMAIL_LANGUAGE}>
         <EmailContent
           themeContent={themeContent}
           unsubscribeLink={unsubscribeLink}
