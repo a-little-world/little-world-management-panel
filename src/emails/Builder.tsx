@@ -37,6 +37,12 @@ export enum ContentTypes {
   Button = 'button',
   Link = 'link',
   TwoButtons = 'twoButtons',
+  /**
+   * A raw Django template tag, e.g. `{% for event in group_events %}` / `{% endfor %}`, written
+   * into the backend template as-is. Blocks between a pair repeat or show conditionally. No
+   * quotes in the tag: React escapes them. The tag's variables must be backend email parameters.
+   */
+  TemplateTag = 'templateTag',
 }
 
 interface BlockDataType {
@@ -56,6 +62,8 @@ interface BlockDataType {
   rightColor?: string;
   text: string;
   listItems?: string[];
+  /** Sentence / paragraph in bold, e.g. an event title. */
+  bold?: boolean;
 }
 
 type Props = {
@@ -100,6 +108,9 @@ const ChevronUpIcon = styled(ChevronDownIcon)`
   transform: rotate(180deg);
 `;
 
+const withWeight = (style: React.CSSProperties, bold?: boolean) =>
+  bold ? { ...style, fontWeight: 'bold' } : style;
+
 export const BlocksWithLink = [
   ContentTypes.Button,
   ContentTypes.Link,
@@ -119,7 +130,10 @@ const EmailBlock = ({
   updateText,
   leftColor,
   rightColor,
+  bold,
 }: BlockDataType) => {
+  if (type === ContentTypes.TemplateTag) return <>{text}</>;
+
   if (type === ContentTypes.Title)
     return (
       <EditableText
@@ -149,7 +163,9 @@ const EmailBlock = ({
         defaultText={text}
         updateText={updateText}
         Component={Text}
-        componentProps={{ style: centred ? centredParagraph : paragraph }}
+        componentProps={{
+          style: withWeight(centred ? centredParagraph : paragraph, bold),
+        }}
       />
     );
 
@@ -160,7 +176,9 @@ const EmailBlock = ({
         defaultText={text}
         updateText={updateText}
         Component={Text}
-        componentProps={{ style: centred ? centredSentence : sentence }}
+        componentProps={{
+          style: withWeight(centred ? centredSentence : sentence, bold),
+        }}
       />
     );
 
