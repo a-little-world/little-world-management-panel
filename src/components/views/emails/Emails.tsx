@@ -36,7 +36,6 @@ import automatedEmails, {
   patenmatchEmails,
 } from '../../../emails/data/automated';
 import marketingEmails from '../../../emails/data/marketing';
-import partnershipsEmails from '../../../emails/data/partnerships';
 import {
   EMAIL_CONFIG_ENDPOINT,
   EmailConfig,
@@ -124,7 +123,6 @@ const GROUPED_TEMPLATES = {
     email => !(email.id in patenmatchEmails),
   ),
   Marketing: map(marketingEmails),
-  Partnerships: map(partnershipsEmails),
   AutomatedPatenmatch: map(patenmatchEmails),
 };
 
