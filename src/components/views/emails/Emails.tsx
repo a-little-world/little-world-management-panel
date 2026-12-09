@@ -33,13 +33,14 @@ import { deleteDynamicTemplate } from '../../../api';
 import EmailBuilder from '../../../emails/Builder';
 import emailData from '../../../emails/data';
 import automatedEmails, {
-  getAutomatedPatentmatchEmails,
+  patenmatchEmails,
 } from '../../../emails/data/automated';
 import marketingEmails from '../../../emails/data/marketing';
 import partnershipsEmails from '../../../emails/data/partnerships';
 import {
-  EmailCategories,
-  getUnsubscribeUrl,
+  EMAIL_CONFIG_ENDPOINT,
+  EmailConfig,
+  getAutomatedEmailUnsubscribeUrl,
 } from '../../../emails/shared/constants';
 import { getCookiesAsObject } from '../../../lib/utils';
 import {
@@ -120,11 +121,11 @@ const EmailGrouping = styled(AccordionContent)`
 
 const GROUPED_TEMPLATES = {
   Automated: map(automatedEmails).filter(
-    email => email.category_id !== EmailCategories.AutomatedPatenmatch,
+    email => !(email.id in patenmatchEmails),
   ),
   Marketing: map(marketingEmails),
   Partnerships: map(partnershipsEmails),
-  AutomatedPatenmatch: map(getAutomatedPatentmatchEmails()),
+  AutomatedPatenmatch: map(patenmatchEmails),
 };
 
 const columnHelper = createColumnHelper<BackendTemplateRow>();
@@ -266,6 +267,8 @@ function buildDynamicTemplateColumns({
 
 async function developmentUpdateBackendEmailTemplatesAndConfiguration({
   backendEmailConfig,
+}: {
+  backendEmailConfig: EmailConfig;
 }) {
   console.log('Syncing backend emails');
 
@@ -305,13 +308,17 @@ async function developmentUpdateBackendEmailTemplatesAndConfiguration({
         content={email.content}
         preview={email.preview}
         theme={email.theme}
-        unsubscribeLink={getUnsubscribeUrl(email.category_id)}
+        unsubscribeLink={getAutomatedEmailUnsubscribeUrl(
+          backendEmailConfig,
+          key,
+        )}
       />,
     );
     const templateDict = {
       id: key,
       sender_id: email?.sender_id ?? 'noreply',
-      category_id: email.category_id,
+      notification_category:
+        backendEmailConfig.emails[key]?.notification_category ?? null,
       subject: value?.subject ?? 'No Subject',
       theme: email.theme || 'little-world',
       template: 'react_emails/' + key + '.html',
@@ -343,8 +350,8 @@ const Emails = () => {
     ...(canAutomated ? (['log'] as const) : []),
   ];
 
-  const { data: backendEmailConfiguration } = useSWR(
-    canAutomated ? '/api/matching/emails/config/' : null,
+  const { data: backendEmailConfiguration } = useSWR<EmailConfig>(
+    canAutomated ? EMAIL_CONFIG_ENDPOINT : null,
     dataFetcher,
     {},
   );
@@ -423,6 +430,7 @@ const Emails = () => {
     // 1 - fetches the current email confirguration from the backend
     // 2 - injects all the new email templates into the json
     // 3 - creates on zip file to download continaing all the email htmls and an updated emails.json
+    if (!backendEmailConfiguration) return;
     await developmentUpdateBackendEmailTemplatesAndConfiguration({
       backendEmailConfig: backendEmailConfiguration,
     });

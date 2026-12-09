@@ -22,7 +22,11 @@ import useSWR from 'swr';
 import { sendEmail } from '../../../api';
 import EmailBuilder from '../../../emails/Builder';
 import emailsData from '../../../emails/data';
-import { getUnsubscribeUrl } from '../../../emails/shared/constants';
+import {
+  EMAIL_CONFIG_ENDPOINT,
+  EmailConfig,
+  getAutomatedEmailUnsubscribeUrl,
+} from '../../../emails/shared/constants';
 import { dataFetcher, registerInput } from '../../../store';
 import TextField from '../../atoms/TextField';
 import {
@@ -105,6 +109,15 @@ const Email = () => {
     [emailVariables],
   );
 
+  const { data: emailConfig } = useSWR<EmailConfig>(
+    EMAIL_CONFIG_ENDPOINT,
+    dataFetcher,
+  );
+  const unsubscribeLink = getAutomatedEmailUnsubscribeUrl(
+    emailConfig,
+    emailTemplateName ?? '',
+  );
+
   const { data: backendTemplateInfo, isLoading: templateLoading } = useSWR(
     `/api/matching/emails/templates/${emailTemplateName}/info/`,
     dataFetcher,
@@ -145,7 +158,7 @@ const Email = () => {
         content={email.content}
         preview={email.preview}
         theme={email.theme}
-        unsubscribeLink={getUnsubscribeUrl(email.category_id)}
+        unsubscribeLink={unsubscribeLink}
       />,
     );
     const blob = new Blob([html], { type: 'text/html' });
@@ -312,7 +325,7 @@ const Email = () => {
               <EmailBuilderPreview
                 content={email.content}
                 preview={email.preview}
-                unsubscribeLink={getUnsubscribeUrl(email.category_id)}
+                unsubscribeLink={unsubscribeLink}
                 theme={email.theme}
               />
             )}

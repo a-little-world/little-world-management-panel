@@ -70,31 +70,32 @@ export const THEMES = {
   },
 };
 
-export enum EmailCategories {
-  Automated = 'automated',
-  AutomatedPatenmatch = 'automated-patenmatch',
-  Community = 'community',
-  Dynamic = 'dynamic',
-  Marketing = 'marketing',
-  Newsletter = 'newsletter',
-  Partnerships = 'partnerships',
-}
+export type EmailCategories = Record<
+  string,
+  { id: string; unsubscribe: boolean }
+>;
 
-export const EMAIL_CATEGORIES = [
-  EmailCategories.Automated,
-  EmailCategories.Dynamic,
-  EmailCategories.Community,
-  EmailCategories.Newsletter,
-  EmailCategories.Marketing,
-];
+export type EmailConfig = {
+  categories: EmailCategories;
+  emails: Record<string, { notification_category: string | null }>;
+};
 
-export const UNSUBSCRIBABLE_CATEGORIES = [
-  EmailCategories.Community,
-  EmailCategories.Newsletter,
-  EmailCategories.Marketing,
-];
+export const EMAIL_CONFIG_ENDPOINT = '/api/matching/emails/config/';
+export const EMAIL_CATEGORIES_ENDPOINT = '/api/matching/emails/categories/';
 
-export const getUnsubscribeUrl = (category: EmailCategories) =>
-  UNSUBSCRIBABLE_CATEGORIES.includes(category)
+export const getUnsubscribeUrl = (
+  categories: EmailCategories | undefined,
+  categoryId: string | null | undefined,
+) =>
+  categoryId && categories?.[categoryId]?.unsubscribe
     ? BackendVars.unsubscribeUrl
     : undefined;
+
+export const getAutomatedEmailUnsubscribeUrl = (
+  config: EmailConfig | undefined,
+  emailId: string,
+) =>
+  getUnsubscribeUrl(
+    config?.categories,
+    config?.emails[emailId]?.notification_category,
+  );
