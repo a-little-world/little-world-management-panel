@@ -1085,7 +1085,6 @@ const automatedEmails = {
   'oneoff-volunteer-thanks-2026': {
     id: 'oneoff-volunteer-thanks-2026',
     label: 'One-off 2026 - Volunteer Thanks & Reactivation',
-    category_id: EmailCategories.Automated,
     preview: automatedText['oneoff-volunteer-thanks-2026.preview'],
     subject: automatedText['oneoff-volunteer-thanks-2026.subject'],
     content: [
