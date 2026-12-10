@@ -41,7 +41,6 @@ import {
   setHadPrematchingCall,
   setHasMatchPriority,
   setForceMatchEligible,
-  setNewsletterSubscribed,
   setUserCompany,
   setUserSearching,
   setUserSignupCampaign,
@@ -714,8 +713,6 @@ const UserActions = ({
           func = setUserUnresponsive;
         } else if (key === 'completed') {
           func = setHadPrematchingCall;
-        } else if (key === 'newsletter') {
-          func = setNewsletterSubscribed;
         } else if (key === 'searching') {
           func = setUserSearching;
         } else if (key === 'priority') {
@@ -961,29 +958,19 @@ const UserActions = ({
                             />
                           </>
                         )}
-                        <Controller
-                          defaultValue={user.newsletter_subscribed}
-                          name="newsletter"
-                          control={control}
-                          render={({
-                            field: { onChange, onBlur, value, name, ref },
-                            fieldState: { error },
-                          }) => (
-                            <Checkbox
-                              id="newsletter"
-                              name={name}
-                              inputRef={ref}
-                              onCheckedChange={val =>
-                                onChange({ target: { value: val } })
-                              }
-                              onBlur={onBlur}
-                              value={value}
-                              defaultChecked={value}
-                              error={error?.message}
-                              label="Subscribed to newsletter"
-                              required={false}
-                            />
-                          )}
+                        <Checkbox
+                          id="newsletter"
+                          checked={user.newsletter_subscribed}
+                          label="Subscribed to newsletter (only editable by user)"
+                          disabled
+                          required={false}
+                        />
+                        <Checkbox
+                          id="community-news"
+                          checked={user.community_news_subscribed}
+                          label="Subscribed to community news (only editable by user)"
+                          disabled
+                          required={false}
                         />
                         <Controller
                           defaultValue={user.state.had_prematching_call}
