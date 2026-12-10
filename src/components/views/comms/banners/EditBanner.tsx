@@ -20,7 +20,7 @@ import {
 } from '@a-little-world/little-world-design-system';
 import React, { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from 'styled-components';
 import useSWR, { mutate } from 'swr';
 
@@ -34,15 +34,13 @@ import {
   resolveBannerImageUrl,
   updateBanner,
 } from '../../../../api/banners';
-import {
-  parseIsoToDate,
-  toEndOfDayIso as toExpirationIso,
-  toStartOfDayIso as toActivationIso,
-} from '../../../../helpers/berlinDates';
 import { BANNERS_ROUTE } from '../../../../router/routes';
 import { registerInput } from '../../../../store';
-import { DatePicker } from '../../../atoms/DatePicker';
 import { ImageUploadField } from '../../../atoms/ImageUploadField';
+import {
+  DateRangesField,
+  validateDateRanges,
+} from '../../../blocks/DateRangesField';
 import { usePageHeader } from '../../../blocks/LayoutHeaderContext';
 import {
   AddBackgroundImageButton,
@@ -52,7 +50,6 @@ import {
   CtaColumn,
   CtaGrid,
   CtaTextColorRow,
-  DateField,
   DatesRow,
   EditableFields,
   FormStack,
@@ -101,8 +98,7 @@ const defaultValues: BannerFormValues = {
   cta_2_color: '',
   type: 'small',
   image_alt: '',
-  activation_time: null,
-  expiration_time: null,
+  schedules: [],
   custom_filter: 'none',
   filter_priority: 0,
   bannerImageFile: null,
@@ -124,8 +120,7 @@ const buildPayload = (values: BannerFormValues): BannerPayload => ({
   cta_2_color: values.cta_2_color.trim(),
   type: values.type,
   image_alt: values.image_alt,
-  activation_time: values.activation_time || null,
-  expiration_time: values.expiration_time || null,
+  schedules: values.schedules,
   custom_filter: values.custom_filter,
   filter_priority: Number(values.filter_priority) || 0,
 });
@@ -133,6 +128,8 @@ const buildPayload = (values: BannerFormValues): BannerPayload => ({
 function EditBanner() {
   const { bannerId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const announcedDuplicate = useRef(false);
   const activeSwitchRef = useRef<HTMLButtonElement>(null);
   const backgroundFileInputRef = useRef<HTMLInputElement>(null);
   const isNew = bannerId === 'new';
@@ -175,6 +172,25 @@ function EditBanner() {
           backgroundImageFile: null,
         },
   });
+
+  useEffect(() => {
+    const state = location.state as {
+      duplicatedFrom?: string;
+      imageNotCopied?: boolean;
+    } | null;
+    const duplicatedFrom = state?.duplicatedFrom;
+    if (!duplicatedFrom || announcedDuplicate.current) return;
+    announcedDuplicate.current = true;
+    const imageNote = state?.imageNotCopied
+      ? ' The original image file could not be found, so the copy has no image.'
+      : '';
+    setSaveToast({
+      id: Date.now(),
+      headline: 'Success',
+      title: `Duplicated “${duplicatedFrom}”. This copy is inactive and has no dates.${imageNote}`,
+    });
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   useEffect(() => {
     if (isNew || !data) return;
@@ -555,33 +571,19 @@ function EditBanner() {
 
                 <DatesRow>
                   <Controller
-                    name="activation_time"
+                    name="schedules"
                     control={control}
+                    rules={{ validate: validateDateRanges }}
                     render={({ field: { value, onChange } }) => (
-                      <DateField>
-                        <DatePicker
-                          date={parseIsoToDate(value)}
-                          setDate={d => onChange(toActivationIso(d))}
-                          disabled={saving}
-                          label="Activation date"
-                          tooltipText="Saved as start of selected day in Europe/Berlin timezone (00:00). Banner can auto-activate once server time passes this."
-                        />
-                      </DateField>
-                    )}
-                  />
-                  <Controller
-                    name="expiration_time"
-                    control={control}
-                    render={({ field: { value, onChange } }) => (
-                      <DateField>
-                        <DatePicker
-                          date={parseIsoToDate(value)}
-                          setDate={d => onChange(toExpirationIso(d))}
-                          disabled={saving}
-                          label="Expiration date"
-                          tooltipText="Saved as end of selected day in Europe/Berlin timezone (23:59:59). Banner remains valid through this date and deactivates after this timestamp."
-                        />
-                      </DateField>
+                      <DateRangesField
+                        label="Dates"
+                        tooltipText="Each start is 00:00 and each end is 23:59 on the selected day, Europe/Berlin time. While Active is on, the banner shows during these dates only; with no dates it shows all the time. Dates may not overlap; only the last dates can be left without an end."
+                        value={value}
+                        onChange={onChange}
+                        disabled={saving}
+                        error={errors?.schedules?.message}
+                        emptyText="No dates: shows whenever Active is on."
+                      />
                     )}
                   />
                 </DatesRow>
