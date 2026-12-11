@@ -31,6 +31,8 @@ export const BackendVars = {
   interculturalCommunicationTrainingUrl:
     '{{ intercultural_communication_training_url }}',
   groupConversationsUrl: '{{ group_conversations_url }}',
+  // the events page in the app (Gruppengespräche)
+  groupCallsUrl: '{{ group_calls_url }}',
   donateUrl: '{{ donate_url }}',
   // external sessions (Adventsgespräche): the confirmation link, the access link, and the
   // day-after link that turns a guest into a full account

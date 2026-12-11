@@ -32,15 +32,14 @@ import useSWR from 'swr';
 import { deleteDynamicTemplate } from '../../../api';
 import EmailBuilder from '../../../emails/Builder';
 import emailData from '../../../emails/data';
-import automatedEmails, {
-  getAutomatedPatentmatchEmails,
-} from '../../../emails/data/automated';
+import communityEmails from '../../../emails/data/community';
 import marketingEmails from '../../../emails/data/marketing';
+import matchJourneyEmails from '../../../emails/data/matchJourney';
+import otherEmails from '../../../emails/data/other';
 import partnershipsEmails from '../../../emails/data/partnerships';
-import {
-  EmailCategories,
-  getUnsubscribeUrl,
-} from '../../../emails/shared/constants';
+import patenmatchEmails from '../../../emails/data/patenmatch';
+import userJourneyEmails from '../../../emails/data/userJourney';
+import { getUnsubscribeUrl } from '../../../emails/shared/constants';
 import { getCookiesAsObject } from '../../../lib/utils';
 import {
   CREATE_NEW_EMAIL_ROUTE,
@@ -118,13 +117,15 @@ const EmailGrouping = styled(AccordionContent)`
   padding: 0;
 `;
 
+// One accordion section per data file in src/emails/data, in this order.
 const GROUPED_TEMPLATES = {
-  Automated: map(automatedEmails).filter(
-    email => email.category_id !== EmailCategories.AutomatedPatenmatch,
-  ),
+  'User Journey': map(userJourneyEmails),
+  'Match Journey': map(matchJourneyEmails),
+  Community: map(communityEmails),
   Marketing: map(marketingEmails),
   Partnerships: map(partnershipsEmails),
-  AutomatedPatenmatch: map(getAutomatedPatentmatchEmails()),
+  Other: map(otherEmails),
+  Patenmatch: map(patenmatchEmails),
 };
 
 const columnHelper = createColumnHelper<BackendTemplateRow>();
@@ -460,7 +461,7 @@ const Emails = () => {
                 &quot;Emulated&quot; emails are logged but never delivered, and
                 &quot;Off&quot; emails are disabled entirely. &quot;Always
                 on&quot; emails have no setting and are sent whenever their
-                event happens; &quot;Unused&quot; emails are not sent anywhere.
+                event happens; &quot;Obsolete&quot; emails are not sent anywhere.
               </Text>
               {can('documentation') && (
                 <div>
