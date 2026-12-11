@@ -461,7 +461,7 @@ const Emails = () => {
                 &quot;Emulated&quot; emails are logged but never delivered, and
                 &quot;Off&quot; emails are disabled entirely. &quot;Always
                 on&quot; emails have no setting and are sent whenever their
-                event happens; &quot;Unused&quot; emails are not sent anywhere.
+                event happens; &quot;Obsolete&quot; emails are not sent anywhere.
               </Text>
               {can('documentation') && (
                 <div>

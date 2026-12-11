@@ -20,14 +20,18 @@ const communityEmails = {
         type: ContentTypes.Paragraph,
         text: communityText['automatic-emails-community-weekly.block-2'],
       },
-      {
-        type: ContentTypes.Paragraph,
-        text: communityText['automatic-emails-community-weekly.block-3'],
-      },
+      // Intro: learners and volunteers get their own line.
+      { type: ContentTypes.TemplateTag, text: '{% if is_volunteer %}' },
       {
         type: ContentTypes.Paragraph,
         text: communityText['automatic-emails-community-weekly.block-4'],
       },
+      { type: ContentTypes.TemplateTag, text: '{% else %}' },
+      {
+        type: ContentTypes.Paragraph,
+        text: communityText['automatic-emails-community-weekly.block-3'],
+      },
+      { type: ContentTypes.TemplateTag, text: '{% endif %}' },
       {
         type: ContentTypes.Paragraph,
         text: communityText['automatic-emails-community-weekly.block-5'],
