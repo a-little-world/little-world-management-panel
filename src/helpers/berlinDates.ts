@@ -46,7 +46,18 @@ export function berlinWallToIso(
 ): string {
   const utcGuess = Date.UTC(y, mo, d, h, mi, s, ms);
   const wall = berlinParts(utcGuess);
-  const wallAsUtc = Date.UTC(wall.y, wall.mo, wall.d, wall.h, wall.mi, wall.s);
+  // Milliseconds are the same in every zone. Leaving them out of the offset
+  // makes 23:59:59.999 Berlin resolve to 00:00:00.998 the next day, so the
+  // picker comes back on the day after the one that was clicked.
+  const wallAsUtc = Date.UTC(
+    wall.y,
+    wall.mo,
+    wall.d,
+    wall.h,
+    wall.mi,
+    wall.s,
+    ms,
+  );
   return new Date(utcGuess - (wallAsUtc - utcGuess)).toISOString();
 }
 

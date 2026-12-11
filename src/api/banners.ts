@@ -5,6 +5,15 @@ export interface BannerApiOptionItem {
   value: string;
 }
 
+/** One period a banner may show in; `ends_at` null runs forever. */
+export interface BannerScheduleRange {
+  starts_at: string | null;
+  ends_at: string | null;
+}
+
+/** Computed by the server: off (switched off), showing, scheduled (a period is still to come) or ended. */
+export type BannerScheduleState = 'off' | 'showing' | 'scheduled' | 'ended';
+
 export interface Banner {
   id: number;
   name: string;
@@ -22,8 +31,8 @@ export interface Banner {
   type: 'small' | 'large';
   image: string | null;
   image_alt: string;
-  activation_time: string | null;
-  expiration_time: string | null;
+  schedules: BannerScheduleRange[];
+  schedule_state: BannerScheduleState;
   custom_filter: string;
   filter_priority: number;
   created_at: string;
@@ -46,8 +55,7 @@ export interface BannerPayload {
   cta_2_color: string;
   type: Banner['type'];
   image_alt: string;
-  activation_time: string | null;
-  expiration_time: string | null;
+  schedules: BannerScheduleRange[];
   custom_filter: string;
   filter_priority: number;
 }
@@ -115,8 +123,8 @@ function buildBannerFormData(
   fd.append('cta_2_color', payload.cta_2_color);
   fd.append('type', payload.type);
   fd.append('image_alt', payload.image_alt);
-  fd.append('activation_time', payload.activation_time ?? '');
-  fd.append('expiration_time', payload.expiration_time ?? '');
+  // Multipart cannot nest a list, so the periods go as JSON.
+  fd.append('schedules', JSON.stringify(payload.schedules));
   fd.append('custom_filter', payload.custom_filter);
   fd.append('filter_priority', String(payload.filter_priority));
   if (image) fd.append('image', image);
@@ -173,3 +181,12 @@ export const updateBanner = (
 
 export const deleteBanner = (id: number) =>
   apiFetch<void>(`${ADMIN_BANNERS_ENDPOINT}${id}/`, { method: 'DELETE' });
+
+/** The new banner; `image_not_copied` is true when the original's image file was missing. */
+export const duplicateBanner = (id: number) =>
+  apiFetch<Banner & { image_not_copied?: boolean }>(
+    `${ADMIN_BANNERS_ENDPOINT}${id}/duplicate/`,
+    {
+      method: 'POST',
+    },
+  );

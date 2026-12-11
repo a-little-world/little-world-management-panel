@@ -23,7 +23,7 @@ import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 
-import styled, { useTheme } from 'styled-components';
+import { useTheme } from 'styled-components';
 import {
   ADMIN_SHORT_LINKS_ENDPOINT,
   AdminShortLink,
@@ -255,9 +255,9 @@ function Links() {
       <PageHeader>
         <Description>
           Create a short link here whenever you need a URL to share — for a
-          campaign, a partner, or a page. Click Create short link, then copy
-          the finished link from the list. Archiving a link stops it working.
-          Clicks already recorded stay under the Clicks tab.
+          campaign, a partner, or a page. Click Create short link, then copy the
+          finished link from the list. Archiving a link stops it working. Clicks
+          already recorded stay under the Clicks tab.
         </Description>
       </PageHeader>
 
@@ -299,11 +299,13 @@ function Links() {
                   <TableHead>Link</TableHead>
                   <TableHead>Redirects to</TableHead>
                   <TableHead className="w-44 text-center">Clicks</TableHead>
-                  <TableHead className="w-36 text-center">Home address</TableHead>
+                  <TableHead className="w-36 text-center">
+                    Home address
+                  </TableHead>
                   <TableHead>Tied to</TableHead>
                   <TableHead className="w-44">Updated</TableHead>
-                  <TableHead className="w-28 text-left">Edit</TableHead>
-                  <TableHead className="w-28 text-left">Archive</TableHead>
+                  <TableHead className="w-28 text-center">Edit</TableHead>
+                  <TableHead className="w-28 text-center">Archive</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

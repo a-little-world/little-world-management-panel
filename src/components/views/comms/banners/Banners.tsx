@@ -8,8 +8,10 @@ import {
   CardFooter,
   CardHeader,
   CardSizes,
+  CopyIcon,
   Loading,
   LoadingSizes,
+  PencilIcon,
   StatusMessage,
   StatusTypes,
   Tag,
@@ -27,9 +29,13 @@ import useSWR, { mutate } from 'swr';
 import {
   ADMIN_BANNERS_ENDPOINT,
   Banner,
+  BannerScheduleState,
   deleteBanner,
+  duplicateBanner,
   fetchAdminBanners,
 } from '../../../../api/banners';
+import { BLUE_40, GRAY_40 } from '../../../../constants';
+import { formatBerlinDate } from '../../../../helpers/berlinDates';
 import { BANNERS_ROUTE } from '../../../../router/routes';
 import Modal from '../../../atoms/Modal';
 import {
@@ -50,14 +56,35 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../atoms/Tabs';
 import { usePageHeader } from '../../../blocks/LayoutHeaderContext';
 
 const buildBannerEditRoute = (id: number | 'new') => `${BANNERS_ROUTE}${id}/`;
-const formatDateTime = (value: string | null) =>
-  value ? new Date(value).toLocaleString('en-GB') : '—';
 type BannerTab = 'active-or-upcoming' | 'inactive';
 
-const hasFutureActivation = (banner: Banner, now: Date) => {
-  if (!banner.activation_time) return false;
-  const activationDate = new Date(banner.activation_time);
-  return !Number.isNaN(activationDate.getTime()) && activationDate > now;
+const LIVE_STATES: BannerScheduleState[] = ['showing', 'scheduled'];
+
+const STATE_TAG: Record<
+  BannerScheduleState,
+  { label: string; appearance: TagAppearance; color?: string }
+> = {
+  showing: { label: 'Showing', appearance: TagAppearance.success },
+  scheduled: {
+    label: 'Scheduled',
+    appearance: TagAppearance.outline,
+    color: BLUE_40,
+  },
+  ended: { label: 'Ended', appearance: TagAppearance.outline, color: GRAY_40 },
+  off: { label: 'Off', appearance: TagAppearance.error },
+};
+
+/** The current or next dates, else the last ones, as "1 Dec 2026 – 3 Dec 2026 (+2 more)". */
+const describeDates = (banner: Banner, nowIso: string) => {
+  const ranges = banner.schedules;
+  if (ranges.length === 0) return 'Always';
+  const range =
+    ranges.find(r => !r.ends_at || r.ends_at > nowIso) ??
+    ranges[ranges.length - 1];
+  const text = `${formatBerlinDate(range.starts_at)} – ${
+    range.ends_at ? formatBerlinDate(range.ends_at) : 'no end'
+  }`;
+  return ranges.length > 1 ? `${text} (+${ranges.length - 1} more)` : text;
 };
 
 function Banners() {
@@ -66,6 +93,7 @@ function Banners() {
   const [tab, setTab] = useState<BannerTab>('active-or-upcoming');
   const [bannerToDelete, setBannerToDelete] = useState<Banner | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     id: number;
@@ -79,22 +107,42 @@ function Banners() {
     { revalidateOnFocus: true, revalidateOnMount: true },
   );
 
+  const nowIso = new Date().toISOString();
   const { activeOrUpcomingBanners, inactiveBanners } = useMemo(() => {
-    const now = new Date();
     const banners = data ?? [];
-
-    const activeOrUpcomingBanners = banners.filter(
-      banner => banner.active || hasFutureActivation(banner, now),
-    );
-    const inactiveBanners = banners.filter(
-      banner => !banner.active && !hasFutureActivation(banner, now),
-    );
-
-    return { activeOrUpcomingBanners, inactiveBanners };
+    return {
+      activeOrUpcomingBanners: banners.filter(banner =>
+        LIVE_STATES.includes(banner.schedule_state),
+      ),
+      inactiveBanners: banners.filter(
+        banner => !LIVE_STATES.includes(banner.schedule_state),
+      ),
+    };
   }, [data]);
 
   const currentList =
     tab === 'active-or-upcoming' ? activeOrUpcomingBanners : inactiveBanners;
+
+  const handleDuplicate = async (banner: Banner) => {
+    setDuplicatingId(banner.id);
+    try {
+      const created = await duplicateBanner(banner.id);
+      await mutate(ADMIN_BANNERS_ENDPOINT);
+      navigate(buildBannerEditRoute(created.id), {
+        state: {
+          duplicatedFrom: banner.name,
+          imageNotCopied: created.image_not_copied === true,
+        },
+      });
+    } catch (e: any) {
+      setToast({
+        id: Date.now(),
+        headline: 'Error',
+        title: e?.message || 'Failed to duplicate banner.',
+      });
+      setDuplicatingId(null);
+    }
+  };
 
   const closeDeleteModal = () => {
     if (deleting) return;
@@ -153,9 +201,9 @@ function Banners() {
       <Tabs value={tab} onValueChange={value => setTab(value as BannerTab)}>
         <TabsList>
           <TabsTrigger value="active-or-upcoming">
-            Active or upcoming
+            Active or Scheduled
           </TabsTrigger>
-          <TabsTrigger value="inactive">Inactive</TabsTrigger>
+          <TabsTrigger value="inactive">Inactive or Expired</TabsTrigger>
         </TabsList>
         <TabsContent value={tab}>
           <ListPanel>
@@ -174,10 +222,7 @@ function Banners() {
                     <TableRow>
                       <TableHead>Name</TableHead>
                       <TableHead>Title</TableHead>
-                      <TableHead className="w-32 text-center">
-                        Activation
-                      </TableHead>
-                      <TableHead className="w-32 text-center">Expiry</TableHead>
+                      <TableHead className="w-64 text-center">Dates</TableHead>
                       <TableHead className="w-32 text-center">Filter</TableHead>
                       <TableHead className="w-28 text-center">Status</TableHead>
                       <TableHead className="w-24 text-center">Type</TableHead>
@@ -186,6 +231,9 @@ function Banners() {
                       </TableHead>
                       <TableHead className="w-[5.5rem] text-center">
                         Edit
+                      </TableHead>
+                      <TableHead className="w-24 text-center">
+                        Duplicate
                       </TableHead>
                       <TableHead className="w-16 text-center">Delete</TableHead>
                     </TableRow>
@@ -196,10 +244,7 @@ function Banners() {
                         <TableCell>{banner.name}</TableCell>
                         <TableCell>{banner.title || '—'}</TableCell>
                         <TableCell className="text-center">
-                          {formatDateTime(banner.activation_time)}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {formatDateTime(banner.expiration_time)}
+                          {describeDates(banner, nowIso)}
                         </TableCell>
                         <TableCell className="text-center">
                           {banner.custom_filter || 'none'}
@@ -207,12 +252,11 @@ function Banners() {
                         <TableCell className="text-center">
                           <Tag
                             appearance={
-                              banner.active
-                                ? TagAppearance.success
-                                : TagAppearance.error
+                              STATE_TAG[banner.schedule_state].appearance
                             }
+                            color={STATE_TAG[banner.schedule_state].color}
                           >
-                            {banner.active ? 'Active' : 'Inactive'}
+                            {STATE_TAG[banner.schedule_state].label}
                           </Tag>
                         </TableCell>
                         <TableCell className="text-center">
@@ -221,15 +265,42 @@ function Banners() {
                         <TableCell className="text-center">
                           {banner.filter_priority}
                         </TableCell>
-                        <TableCell className="text-center">
+                        <TableCell className="text-center justify-center">
                           <Button
+                            type="button"
+                            variation={ButtonVariations.Circle}
                             appearance={ButtonAppearance.Secondary}
-                            size={ButtonSizes.Small}
+                            size={ButtonSizes.Medium}
+                            color={theme.color.text.accent}
+                            title={`Edit ${banner.name}`}
                             onClick={() =>
                               navigate(buildBannerEditRoute(banner.id))
                             }
                           >
-                            Edit
+                            <PencilIcon
+                              label={`Edit ${banner.name}`}
+                              width={16}
+                              height={16}
+                            />
+                          </Button>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            type="button"
+                            variation={ButtonVariations.Circle}
+                            appearance={ButtonAppearance.Secondary}
+                            size={ButtonSizes.Medium}
+                            color={theme.color.text.highlight}
+                            title={`Duplicate ${banner.name}`}
+                            disabled={duplicatingId !== null || deleting}
+                            loading={duplicatingId === banner.id}
+                            onClick={() => handleDuplicate(banner)}
+                          >
+                            <CopyIcon
+                              label={`Duplicate ${banner.name}`}
+                              width={16}
+                              height={16}
+                            />
                           </Button>
                         </TableCell>
                         <TableCell className="text-center">
@@ -237,7 +308,7 @@ function Banners() {
                             type="button"
                             variation={ButtonVariations.Icon}
                             size={ButtonSizes.Small}
-                            disabled={deleting}
+                            disabled={deleting || duplicatingId !== null}
                             title={`Delete ${banner.name}`}
                             onClick={() => {
                               setDeleteError(null);
