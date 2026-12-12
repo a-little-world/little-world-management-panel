@@ -145,6 +145,8 @@ enum FilterKeys {
   IsOnboarded = 'state__is_onboarded',
   UserFormCompleted = 'state__user_form_completed',
   HasPriority = 'state__has_match_priority',
+  NewsletterSubscribed = 'newsletter_subscribed',
+  CommunityNewsSubscribed = 'community_news_subscribed',
   TargetGroups = 'profile__target_groups',
   UserType = 'profile__user_type',
   UserList = 'list',
@@ -465,6 +467,24 @@ const Filters: React.FC<FiltersProps> = ({
               label="Searching for a job"
               filterKey={FilterKeys.JobSearch}
               rawValue={filters[FilterKeys.JobSearch]}
+              onUpdateFilters={onUpdateFilters}
+              onRemoveFilter={onRemoveFilter}
+            />
+          </JourneySection>
+
+          <JourneySection>
+            <Label bold>Email subscriptions</Label>
+            <JourneyBooleanRow
+              label="Newsletter"
+              filterKey={FilterKeys.NewsletterSubscribed}
+              rawValue={filters[FilterKeys.NewsletterSubscribed]}
+              onUpdateFilters={onUpdateFilters}
+              onRemoveFilter={onRemoveFilter}
+            />
+            <JourneyBooleanRow
+              label="Community updates"
+              filterKey={FilterKeys.CommunityNewsSubscribed}
+              rawValue={filters[FilterKeys.CommunityNewsSubscribed]}
               onUpdateFilters={onUpdateFilters}
               onRemoveFilter={onRemoveFilter}
             />

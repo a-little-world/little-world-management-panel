@@ -39,7 +39,11 @@ import otherEmails from '../../../emails/data/other';
 import partnershipsEmails from '../../../emails/data/partnerships';
 import patenmatchEmails from '../../../emails/data/patenmatch';
 import userJourneyEmails from '../../../emails/data/userJourney';
-import { getUnsubscribeUrl } from '../../../emails/shared/constants';
+import {
+  EMAIL_CONFIG_ENDPOINT,
+  EmailConfig,
+  getAutomatedEmailUnsubscribeUrl,
+} from '../../../emails/shared/constants';
 import { getCookiesAsObject } from '../../../lib/utils';
 import {
   CREATE_NEW_EMAIL_ROUTE,
@@ -267,6 +271,8 @@ function buildDynamicTemplateColumns({
 
 async function developmentUpdateBackendEmailTemplatesAndConfiguration({
   backendEmailConfig,
+}: {
+  backendEmailConfig: EmailConfig;
 }) {
   console.log('Syncing backend emails');
 
@@ -306,13 +312,18 @@ async function developmentUpdateBackendEmailTemplatesAndConfiguration({
         content={email.content}
         preview={email.preview}
         theme={email.theme}
-        unsubscribeLink={getUnsubscribeUrl(email.category_id)}
+        unsubscribeLink={getAutomatedEmailUnsubscribeUrl(
+          backendEmailConfig,
+          key,
+        )}
       />,
     );
     const templateDict = {
       id: key,
       sender_id: email?.sender_id ?? 'noreply',
       category_id: email.category_id,
+      notification_category:
+        backendEmailConfig.emails[key]?.notification_category ?? null,
       subject: value?.subject ?? 'No Subject',
       theme: email.theme || 'little-world',
       template: 'react_emails/' + key + '.html',
@@ -344,8 +355,8 @@ const Emails = () => {
     ...(canAutomated ? (['log'] as const) : []),
   ];
 
-  const { data: backendEmailConfiguration } = useSWR(
-    canAutomated ? '/api/matching/emails/config/' : null,
+  const { data: backendEmailConfiguration } = useSWR<EmailConfig>(
+    canAutomated ? EMAIL_CONFIG_ENDPOINT : null,
     dataFetcher,
     {},
   );
@@ -424,6 +435,7 @@ const Emails = () => {
     // 1 - fetches the current email confirguration from the backend
     // 2 - injects all the new email templates into the json
     // 3 - creates on zip file to download continaing all the email htmls and an updated emails.json
+    if (!backendEmailConfiguration) return;
     await developmentUpdateBackendEmailTemplatesAndConfiguration({
       backendEmailConfig: backendEmailConfiguration,
     });
