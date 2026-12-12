@@ -46,7 +46,7 @@ const AutoEmailStatusTag = ({ status }: AutoEmailStatusTagProps) => {
         color={GRAY_40}
         size={TagSizes.small}
       >
-        Unused
+        Obsolete
       </Tag>
     );
   }

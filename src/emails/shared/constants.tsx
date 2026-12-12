@@ -31,6 +31,8 @@ export const BackendVars = {
   interculturalCommunicationTrainingUrl:
     '{{ intercultural_communication_training_url }}',
   groupConversationsUrl: '{{ group_conversations_url }}',
+  // the events page in the app (Gruppengespräche)
+  groupCallsUrl: '{{ group_calls_url }}',
   donateUrl: '{{ donate_url }}',
   // external sessions (Adventsgespräche): the confirmation link, the access link, and the
   // day-after link that turns a guest into a full account
@@ -70,21 +72,61 @@ export const THEMES = {
   },
 };
 
-export type EmailCategories = Record<
-  string,
-  { id: string; unsubscribe: boolean }
->;
+export enum EmailCategories {
+  Automated = 'automated',
+  AutomatedPatenmatch = 'automated-patenmatch',
+  Community = 'community',
+  Dynamic = 'dynamic',
+  Marketing = 'marketing',
+  Newsletter = 'newsletter',
+  Partnerships = 'partnerships',
+}
+
+export const EMAIL_CATEGORIES = [
+  EmailCategories.Automated,
+  EmailCategories.Dynamic,
+  EmailCategories.Community,
+  EmailCategories.Newsletter,
+  EmailCategories.Marketing,
+];
+
+export const UNSUBSCRIBABLE_CATEGORIES = [
+  EmailCategories.Community,
+  EmailCategories.Newsletter,
+  EmailCategories.Marketing,
+];
+
+export const getUnsubscribeUrl = (category: EmailCategories) =>
+  UNSUBSCRIBABLE_CATEGORIES.includes(category)
+    ? BackendVars.unsubscribeUrl
+    : undefined;
+
+// The backend config carries both the panel grouping (`category_id`) and the user's
+// notification preference (`notification_category`); the automation sync reads its
+// unsubscribe flag from the notification category.
+export type EmailConfigCategory = {
+  id: string;
+  name?: string;
+  description?: string;
+  unsubscribe: boolean;
+};
 
 export type EmailConfig = {
-  categories: EmailCategories;
-  emails: Record<string, { notification_category: string | null }>;
+  categories: Record<string, EmailConfigCategory>;
+  emails: Record<
+    string,
+    { category_id?: string | null; notification_category: string | null }
+  >;
 };
 
 export const EMAIL_CONFIG_ENDPOINT = '/api/matching/emails/config/';
 export const EMAIL_CATEGORIES_ENDPOINT = '/api/matching/emails/categories/';
 
-export const getUnsubscribeUrl = (
-  categories: EmailCategories | undefined,
+export type EmailCategoryConfig = { id: string; unsubscribe: boolean };
+export type EmailCategoryMap = Record<string, EmailCategoryConfig>;
+
+export const getUnsubscribeUrlForCategoryId = (
+  categories: EmailCategoryMap | undefined,
   categoryId: string | null | undefined,
 ) =>
   categoryId && categories?.[categoryId]?.unsubscribe
@@ -94,8 +136,9 @@ export const getUnsubscribeUrl = (
 export const getAutomatedEmailUnsubscribeUrl = (
   config: EmailConfig | undefined,
   emailId: string,
-) =>
-  getUnsubscribeUrl(
-    config?.categories,
-    config?.emails[emailId]?.notification_category,
-  );
+) => {
+  const categoryId = config?.emails[emailId]?.notification_category;
+  return categoryId && config?.categories?.[categoryId]?.unsubscribe
+    ? BackendVars.unsubscribeUrl
+    : undefined;
+};

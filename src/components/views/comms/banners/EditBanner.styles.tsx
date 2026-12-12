@@ -130,17 +130,8 @@ export const TopMetaColumn = styled.div`
 `;
 
 export const DatesRow = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: ${({ theme }) => theme.spacing.medium};
   width: 100%;
   margin-bottom: ${({ theme }) => theme.spacing.small};
-
-  ${({ theme }) => css`
-    @media (min-width: ${theme.breakpoints.medium}) {
-      grid-template-columns: 1fr 1fr;
-    }
-  `}
 `;
 
 export const TitleTextBlockRow = styled.div`
@@ -230,13 +221,6 @@ export const BackgroundInputRow = styled.div`
 
 export const HiddenFileInput = styled.input`
   display: none;
-`;
-
-export const DateField = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xxsmall};
-  min-width: 0;
 `;
 
 export const AddBackgroundImageButton = styled(Button)`

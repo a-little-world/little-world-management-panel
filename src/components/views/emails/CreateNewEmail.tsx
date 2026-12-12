@@ -29,8 +29,8 @@ import EmailBuilder, {
 import {
   BackendVars,
   EMAIL_CATEGORIES_ENDPOINT,
-  EmailCategories,
-  getUnsubscribeUrl,
+  EmailCategoryMap,
+  getUnsubscribeUrlForCategoryId,
 } from '../../../emails/shared/constants';
 import { EmailThemeContext } from '../../../emails/shared/theme';
 import useAutosave from '../../../hooks/useAutoSave';
@@ -289,7 +289,7 @@ const CreateNewEmail = () => {
     {},
   );
 
-  const { data: emailCategories } = useSWR<EmailCategories>(
+  const { data: emailCategories } = useSWR<EmailCategoryMap>(
     EMAIL_CATEGORIES_ENDPOINT,
     dataFetcher,
   );
@@ -318,7 +318,7 @@ const CreateNewEmail = () => {
           content={newEmail}
           preview={''}
           theme={emailTheme}
-          unsubscribeLink={getUnsubscribeUrl(emailCategories, category)}
+          unsubscribeLink={getUnsubscribeUrlForCategoryId(emailCategories, category)}
         />,
       );
 
@@ -649,7 +649,7 @@ const CreateNewEmail = () => {
               openHrefEditor={setShowHrefEditor}
               theme={emailTheme}
               updateText={handleTextUpdate}
-              unsubscribeLink={getUnsubscribeUrl(emailCategories, category)}
+              unsubscribeLink={getUnsubscribeUrlForCategoryId(emailCategories, category)}
             />
           )}
         </TemplateWrapper>
