@@ -28,8 +28,9 @@ import EmailBuilder, {
 } from '../../../emails/Builder';
 import {
   BackendVars,
-  EMAIL_CATEGORIES,
-  getUnsubscribeUrl,
+  EMAIL_CATEGORIES_ENDPOINT,
+  EmailCategoryMap,
+  getUnsubscribeUrlForCategoryId,
 } from '../../../emails/shared/constants';
 import { EmailThemeContext } from '../../../emails/shared/theme';
 import useAutosave from '../../../hooks/useAutoSave';
@@ -288,6 +289,11 @@ const CreateNewEmail = () => {
     {},
   );
 
+  const { data: emailCategories } = useSWR<EmailCategoryMap>(
+    EMAIL_CATEGORIES_ENDPOINT,
+    dataFetcher,
+  );
+
   const {
     watch,
     control,
@@ -301,7 +307,7 @@ const CreateNewEmail = () => {
   const subject = watch('subject');
   const category = watch('category');
   const shouldSave =
-    !templateSaved && subject && templateName && !isEmpty(newEmail);
+    !templateSaved && subject && templateName && category && !isEmpty(newEmail);
   const { emailTheme, setEmailTheme } = React.useContext(EmailThemeContext)!;
 
   const onSaveDynamicTemplate = async () => {
@@ -312,7 +318,7 @@ const CreateNewEmail = () => {
           content={newEmail}
           preview={''}
           theme={emailTheme}
-          unsubscribeLink={getUnsubscribeUrl(category)}
+          unsubscribeLink={getUnsubscribeUrlForCategoryId(emailCategories, category)}
         />,
       );
 
@@ -566,9 +572,9 @@ const CreateNewEmail = () => {
               value={value}
               error={error?.message}
               label={'Category'}
-              options={map(EMAIL_CATEGORIES, category => ({
-                value: category,
-                label: capitalize(category),
+              options={map(emailCategories, ({ id }) => ({
+                value: id,
+                label: capitalize(id),
               }))}
               onValueChange={val => onChange({ target: { value: val } })}
               placeholder="pick a category"
@@ -643,7 +649,7 @@ const CreateNewEmail = () => {
               openHrefEditor={setShowHrefEditor}
               theme={emailTheme}
               updateText={handleTextUpdate}
-              unsubscribeLink={getUnsubscribeUrl(category)}
+              unsubscribeLink={getUnsubscribeUrlForCategoryId(emailCategories, category)}
             />
           )}
         </TemplateWrapper>

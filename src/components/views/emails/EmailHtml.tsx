@@ -3,7 +3,11 @@ import React from 'react';
 
 import EmailBuilder from '../../../emails/Builder';
 import emailsData from '../../../emails/data/index';
-import { getUnsubscribeUrl } from '../../../emails/shared/constants';
+import {
+  EMAIL_CONFIG_ENDPOINT,
+  getAutomatedEmailUnsubscribeUrl,
+} from '../../../emails/shared/constants';
+import { dataFetcher } from '../../../store';
 
 const useQueryParams = (): Record<string, string> => {
   const queryParams: Record<string, string> = {};
@@ -24,12 +28,16 @@ const EmailHtml = async () => {
   const emailProps = useQueryParams();
   if (!email) return 'Invalid Email Path';
 
+  const emailConfig = await dataFetcher(EMAIL_CONFIG_ENDPOINT);
   const html = await renderEmail(
     <EmailBuilder
       content={email?.content}
       preview={email?.preview}
       theme={email?.theme}
-      unsubscribeLink={getUnsubscribeUrl(email.category_id)}
+      unsubscribeLink={getAutomatedEmailUnsubscribeUrl(
+        emailConfig,
+        emailTemplateName,
+      )}
       {...emailProps}
     />,
     {
@@ -44,12 +52,13 @@ export const EmailHtmlRenderer = async ({ template, params }) => {
   const email = emailsData[template];
 
   if (!email) return 'Invalid Email Path';
+  const emailConfig = await dataFetcher(EMAIL_CONFIG_ENDPOINT);
   const emailHtml = await renderEmail(
     <EmailBuilder
       content={email?.content}
       preview={email?.preview}
       theme={email.theme}
-      unsubscribeLink={getUnsubscribeUrl(email.category_id)}
+      unsubscribeLink={getAutomatedEmailUnsubscribeUrl(emailConfig, template)}
       {...params}
     />,
     {

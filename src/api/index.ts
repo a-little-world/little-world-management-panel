@@ -594,28 +594,6 @@ export const setUserUnresponsive = async ({
   }
 };
 
-export const setNewsletterSubscribed = async ({
-  userId,
-  onSuccess,
-  onError,
-  newsletter,
-}) => {
-  try {
-    const result = await apiFetch(
-      `/api/matching/users/${userId}/change_newsletter_subscribed/`,
-      {
-        method: 'POST',
-        body: {
-          newsletter_subscribed: newsletter,
-        },
-      },
-    );
-    onSuccess(result);
-  } catch (error) {
-    onError(error);
-  }
-};
-
 export const sendEmail = async ({
   body,
   emailTemplateName,
