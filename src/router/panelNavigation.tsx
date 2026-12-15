@@ -23,6 +23,7 @@ import {
   Mail,
   Megaphone,
   MessagesSquare,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 import type { MatchingPanelUser } from '../api/index';
@@ -50,6 +51,7 @@ import {
   QUESTION_CARDS_ROUTE,
   RANDOM_CALLS_ROUTE,
   SCORES_ROUTE,
+  SCORING_SETTINGS_ROUTE,
   SHORT_LINKS_ROUTE,
   STATS_ROUTE,
   SUPPORT_TASKS_ROUTE,
@@ -98,6 +100,12 @@ export const MATCHING_HUB_TILES = [
     path: SCORES_ROUTE,
     capability: 'scores',
     icon: <Calculator className={tileIconClass} />,
+  },
+  {
+    name: 'Scoring settings',
+    path: SCORING_SETTINGS_ROUTE,
+    capability: 'scoring_settings',
+    icon: <SlidersHorizontal className={tileIconClass} />,
   },
   {
     name: 'Onboarding Appointments',
@@ -194,6 +202,7 @@ export const PANEL_NAVIGATION = [
       pathname === MATCHES_LIST_ROUTE ||
       pathname.startsWith('/match/') ||
       pathname === SCORES_ROUTE ||
+      pathname === SCORING_SETTINGS_ROUTE ||
       pathname === PREMATCH_APPOINTMENTS_ROUTE ||
       pathname === VIDEO_CALLS_ROUTE,
   },
