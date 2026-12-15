@@ -90,17 +90,6 @@ export const EMAIL_CATEGORIES = [
   EmailCategories.Marketing,
 ];
 
-export const UNSUBSCRIBABLE_CATEGORIES = [
-  EmailCategories.Community,
-  EmailCategories.Newsletter,
-  EmailCategories.Marketing,
-];
-
-export const getUnsubscribeUrl = (category: EmailCategories) =>
-  UNSUBSCRIBABLE_CATEGORIES.includes(category)
-    ? BackendVars.unsubscribeUrl
-    : undefined;
-
 // The backend config carries both the panel grouping (`category_id`) and the user's
 // notification preference (`notification_category`); the automation sync reads its
 // unsubscribe flag from the notification category.
@@ -126,19 +115,14 @@ export type EmailCategoryConfig = { id: string; unsubscribe: boolean };
 export type EmailCategoryMap = Record<string, EmailCategoryConfig>;
 
 export const getUnsubscribeUrlForCategoryId = (
-  categories: EmailCategoryMap | undefined,
   categoryId: string | null | undefined,
-) =>
-  categoryId && categories?.[categoryId]?.unsubscribe
-    ? BackendVars.unsubscribeUrl
-    : undefined;
+) => (categoryId ? BackendVars.unsubscribeUrl : undefined);
 
 export const getAutomatedEmailUnsubscribeUrl = (
   config: EmailConfig | undefined,
   emailId: string,
 ) => {
+  // uncategorized emails skip notification settings and can reach non-users without a preferences page
   const categoryId = config?.emails[emailId]?.notification_category;
-  return categoryId && config?.categories?.[categoryId]?.unsubscribe
-    ? BackendVars.unsubscribeUrl
-    : undefined;
+  return categoryId ? BackendVars.unsubscribeUrl : undefined;
 };
