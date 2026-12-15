@@ -31,6 +31,7 @@ import {
 import Modal from '../atoms/Modal';
 import Pagination from '../atoms/Pagination';
 import { ScoresTable } from '../blocks/ScoresTable';
+import { MatchingPlanPanel } from '../blocks/MatchingPlanPanel';
 import Matching from './Matching';
 
 interface BurstMatchingState {
@@ -533,6 +534,7 @@ export function Scores() {
         )}
       </ScoresToolbarWrapper>
 
+      <MatchingPlanPanel />
       <ScoresTable
         loading={scoresLoading}
         scoresList={scoresList?.results ?? []}

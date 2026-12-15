@@ -873,6 +873,64 @@ export const burstUpdateMatchingScores = async ({
   }
 };
 
+export const createMatchingPlan = async ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess: (result: any) => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    const result = await apiFetch('/api/matching/matching_plans/', {
+      method: 'POST',
+      body: {},
+    });
+    onSuccess(result);
+  } catch (error) {
+    onError(error);
+  }
+};
+
+export const precomputeMatchingPlan = async ({
+  id,
+  onSuccess,
+  onError,
+}: {
+  id: number;
+  onSuccess: (result: any) => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    const result = await apiFetch(
+      `/api/matching/matching_plans/${id}/precompute/`,
+      { method: 'POST' },
+    );
+    onSuccess(result);
+  } catch (error) {
+    onError(error);
+  }
+};
+
+export const optimizeMatchingPlan = async ({
+  id,
+  onSuccess,
+  onError,
+}: {
+  id: number;
+  onSuccess: (result: any) => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    const result = await apiFetch(
+      `/api/matching/matching_plans/${id}/optimize/`,
+      { method: 'POST' },
+    );
+    onSuccess(result);
+  } catch (error) {
+    onError(error);
+  }
+};
+
 export const clearActiveBurstCalculation = async ({
   force = false,
   onSuccess,

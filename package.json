@@ -7,7 +7,7 @@
   "dependencies": {
     "@a-little-world/little-world-design-system": "^3.4.0",
     "@heroicons/react": "^2.0.18",
-    "@open-chat-go/client": "github:msgmate-io/open-chat-go-js-client#v0.1.1",
+    "@open-chat-go/client": "git+https://git.msgmate.io/open-chat/open-chat-go-js-client.git#48edc2e896d6f5945f6652e54f4b7ee910b627ff",
     "@radix-ui/react-dialog": "^1.1.14",
     "@radix-ui/react-hover-card": "^1.1.14",
     "@radix-ui/react-popover": "^1.1.14",
