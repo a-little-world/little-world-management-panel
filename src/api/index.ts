@@ -848,14 +848,41 @@ export const migrateUser = async ({
   }
 };
 
+export type ScoringSettingsRow = {
+  id: number;
+  name: string;
+  version: string;
+  is_default: boolean;
+  time_slot_min_slots: number;
+  waiting_points_per_day: number;
+  waiting_max_days: number;
+  first_search_bonus: number;
+  active_match_penalty_enabled: boolean;
+  active_match_penalty: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ScoringTagRow = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  created_at: string;
+};
+
 export const burstUpdateMatchingScores = async ({
   parallel_tasks,
   scoring_list = 'default',
+  scoring_settings,
+  tag,
   onSuccess,
   onError,
 }: {
   parallel_tasks: number;
   scoring_list?: string;
+  scoring_settings?: number | null;
+  tag?: string | null;
   onSuccess: (result: any) => void;
   onError: (error: any) => void;
 }) => {
@@ -865,6 +892,8 @@ export const burstUpdateMatchingScores = async ({
       method: 'POST',
       body: {
         parallel_tasks,
+        scoring_settings,
+        tag,
       },
     });
     onSuccess(result);
@@ -873,17 +902,19 @@ export const burstUpdateMatchingScores = async ({
   }
 };
 
-export const createMatchingPlan = async ({
+export const createScoringSettings = async ({
+  values,
   onSuccess,
   onError,
 }: {
-  onSuccess: (result: any) => void;
+  values: Partial<ScoringSettingsRow>;
+  onSuccess: (result: ScoringSettingsRow) => void;
   onError: (error: any) => void;
 }) => {
   try {
-    const result = await apiFetch('/api/matching/matching_plans/', {
+    const result = await apiFetch('/api/matching/scoring_settings/', {
       method: 'POST',
-      body: {},
+      body: values,
     });
     onSuccess(result);
   } catch (error) {
@@ -891,18 +922,59 @@ export const createMatchingPlan = async ({
   }
 };
 
-export const precomputeMatchingPlan = async ({
+export const updateScoringSettings = async ({
+  id,
+  values,
+  onSuccess,
+  onError,
+}: {
+  id: number;
+  values: Partial<ScoringSettingsRow>;
+  onSuccess: (result: ScoringSettingsRow) => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    const result = await apiFetch(`/api/matching/scoring_settings/${id}/`, {
+      method: 'PATCH',
+      body: values,
+    });
+    onSuccess(result);
+  } catch (error) {
+    onError(error);
+  }
+};
+
+export const deleteScoringSettings = async ({
   id,
   onSuccess,
   onError,
 }: {
   id: number;
-  onSuccess: (result: any) => void;
+  onSuccess: () => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    await apiFetch(`/api/matching/scoring_settings/${id}/`, {
+      method: 'DELETE',
+    });
+    onSuccess();
+  } catch (error) {
+    onError(error);
+  }
+};
+
+export const makeDefaultScoringSettings = async ({
+  id,
+  onSuccess,
+  onError,
+}: {
+  id: number;
+  onSuccess: (result: ScoringSettingsRow) => void;
   onError: (error: any) => void;
 }) => {
   try {
     const result = await apiFetch(
-      `/api/matching/matching_plans/${id}/precompute/`,
+      `/api/matching/scoring_settings/${id}/make_default/`,
       { method: 'POST' },
     );
     onSuccess(result);
@@ -911,21 +983,62 @@ export const precomputeMatchingPlan = async ({
   }
 };
 
-export const optimizeMatchingPlan = async ({
-  id,
+export const createScoringTag = async ({
+  values,
   onSuccess,
   onError,
 }: {
-  id: number;
-  onSuccess: (result: any) => void;
+  values: Partial<ScoringTagRow>;
+  onSuccess: (result: ScoringTagRow) => void;
   onError: (error: any) => void;
 }) => {
   try {
-    const result = await apiFetch(
-      `/api/matching/matching_plans/${id}/optimize/`,
-      { method: 'POST' },
-    );
+    const result = await apiFetch('/api/matching/scoring_tags/', {
+      method: 'POST',
+      body: values,
+    });
     onSuccess(result);
+  } catch (error) {
+    onError(error);
+  }
+};
+
+export const updateScoringTag = async ({
+  slug,
+  values,
+  onSuccess,
+  onError,
+}: {
+  slug: string;
+  values: Partial<ScoringTagRow>;
+  onSuccess: (result: ScoringTagRow) => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    const result = await apiFetch(`/api/matching/scoring_tags/${slug}/`, {
+      method: 'PATCH',
+      body: values,
+    });
+    onSuccess(result);
+  } catch (error) {
+    onError(error);
+  }
+};
+
+export const deleteScoringTag = async ({
+  slug,
+  onSuccess,
+  onError,
+}: {
+  slug: string;
+  onSuccess: () => void;
+  onError: (error: any) => void;
+}) => {
+  try {
+    await apiFetch(`/api/matching/scoring_tags/${slug}/`, {
+      method: 'DELETE',
+    });
+    onSuccess();
   } catch (error) {
     onError(error);
   }
@@ -1371,6 +1484,7 @@ export type MatchingPanelUser = {
 
 export type PanelCapability =
   | 'scores'
+  | 'scoring_settings'
   | 'support_tasks'
   | 'users'
   | 'dynamic_user_lists'
