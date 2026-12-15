@@ -82,7 +82,7 @@ export const Footer = ({
               style={{ ...footerLink, marginRight: '8px' }}
               href={unsubscribeLink}
             >
-              Unsubscribe
+              E-Mail-Einstellungen
             </Link>{' '}
             ・
           </>

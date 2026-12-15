@@ -318,7 +318,7 @@ const CreateNewEmail = () => {
           content={newEmail}
           preview={''}
           theme={emailTheme}
-          unsubscribeLink={getUnsubscribeUrlForCategoryId(emailCategories, category)}
+          unsubscribeLink={getUnsubscribeUrlForCategoryId(category)}
         />,
       );
 
@@ -649,7 +649,7 @@ const CreateNewEmail = () => {
               openHrefEditor={setShowHrefEditor}
               theme={emailTheme}
               updateText={handleTextUpdate}
-              unsubscribeLink={getUnsubscribeUrlForCategoryId(emailCategories, category)}
+              unsubscribeLink={getUnsubscribeUrlForCategoryId(category)}
             />
           )}
         </TemplateWrapper>
