@@ -787,6 +787,53 @@ const userJourneyEmails = {
       },
     ],
   },
+  'automatic-emails-u054': {
+    id: 'automatic-emails-u054',
+    label: 'U054 - Onboarding No-Show Follow-up',
+    category_id: EmailCategories.Automated,
+    preview: userJourneyText['automatic-emails-u054.preview'],
+    subject: userJourneyText['automatic-emails-u054.subject'],
+    content: [
+      {
+        type: ContentTypes.Title,
+        text: userJourneyText['automatic-emails-u054.block-1'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: userJourneyText['automatic-emails-u054.block-2'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: userJourneyText['automatic-emails-u054.block-3'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: userJourneyText['automatic-emails-u054.block-4'],
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: userJourneyText['automatic-emails-u054.block-5'],
+      },
+      {
+        type: ContentTypes.Button,
+        text: userJourneyText['automatic-emails-u054.block-6'],
+        href: '{{ prematching_call_booking_link }}',
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: userJourneyText['automatic-emails-u054.block-7'],
+      },
+      {
+        type: ContentTypes.Button,
+        text: userJourneyText['automatic-emails-u054.block-8'],
+        href: BackendVars.messagesUrl,
+      },
+      {
+        type: ContentTypes.Paragraph,
+        text: userJourneyText['automatic-emails-u054.block-9'],
+      },
+    ],
+  },
   'automatic-emails-u071': {
     id: 'automatic-emails-u071',
     label: 'U071 - Onboarding completed',
