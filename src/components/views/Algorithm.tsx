@@ -25,11 +25,9 @@ const scoreVariables = [
   {
     header: 'Waiting Time',
     content: (
-      <Text>
-        {`Currently as we have a high volume of learners, we prioritise matching learners who have been waiting the longest. Therefore learners who have been waiting <bold>5 days or longer</bold> are only considered eligible for matching. This includes both first search and after being matched.
+      <Text>{`Learners and volunteers earn <bold>2 points per day</bold> spent searching, capped at <bold>42 points</bold> after 21 days. The clock starts when the user enters searching mode and resets if they leave and re-enter it.
 
-        Volunteers are not affected by this rule.`}
-      </Text>
+Waiting time is deliberately worth more than fit factors, so someone who has waited a long time is not pushed down by a user with many interests or lots of availability.`}</Text>
     ),
   },
   {
@@ -61,17 +59,12 @@ const scoreVariables = [
   {
     header: 'Time Slot Overlap',
     content: (
-      <Text>{`Score calculated based on the amount of overlap in each user's time slot availability. As flexibility for our user's is very important to us, we want to make sure that users are able to communicate with the matches in the times they are available. Therefore, we consider users with no overlap as unmatchable.
+      <Text>{`Overlap is a minimum requirement, not a fit score. Three overlapping slots are enough to schedule calls, so having more slots must not push a user above someone with fewer slots but a greater need.
 
        <bold>Scoring:</bold>
-       - 37 points: < 6 slots
-       - 35 points: 5 slots
-       - 32 points: 4 slots
-       - 29 points: 3 slots
-       - 25 points: 2 slots
-       - 15 points: 1 slots
-       - Unmatchable: 0 slots
-      
+       - Matchable, 0 points: 3 or more overlapping slots
+       - Unmatchable: fewer than 3 overlapping slots
+       - Companies with time-overlap scoring disabled are matched without this check.
       `}</Text>
     ),
   },
@@ -142,16 +135,23 @@ const scoreVariables = [
     ),
   },
   {
-    header: `No match bonus`,
+    header: 'First search bonus',
     content: (
-      <Text>
-        {`To hit our target of matching everyone and avoid some learners having multiple matches, whilst others are still waiting to be matched, we enhance the score of those users that have never been matched.
+      <Text>{`Learners and volunteers doing their first search get a quick-start bonus, so a first match is not pushed behind users who already had one.
 
-        <bold>Scoring:</bold>
-        - 20 points: Learner has no match or previous match, and has not rejected a proposal.
-        - 0 points: Learner already has an active match.
-        `}
-      </Text>
+       <bold>Scoring:</bold>
+       - 10 points: user has never had a real tandem match
+       - 0 points: user has had a match before
+      `}</Text>
+    ),
+  },
+  {
+    header: 'Healthy active match penalty',
+    content: (
+      <Text>{`Optional and disabled by default. When enabled, users who already have a healthy, active match lose a small number of points so users without one are favoured.
+
+A healthy match is active and has real engagement: a mutual video call or messages in both directions. A confirmed match with only one-way contact does not count.
+      `}</Text>
     ),
   },
 ];
@@ -218,14 +218,14 @@ const Algorithm = () => {
           },
           {
             type: ContentTypes.Paragraph,
-            text: '<bold>Important:</bold> the value of the score does not determine if a potential match is "matchable" i.e. users with a score of 0 can in theory be matched. However, the score should be used as a guideline. The threshold we use to determine the viability of a match are below.',
+            text: '<bold>Important:</bold> the value of the score does not determine if a potential match is "matchable" i.e. users with a score of 0 can in theory be matched. However, the score should be used as a guideline. The thresholds are being recalibrated after the need-first change; the old 90 / 120 values are no longer a safe guide.',
           },
           {
             type: ContentTypes.List,
             listItems: [
-              '<bold>Very good:</bold> > 120',
-              '<bold>Acceptable:</bold> > 90',
-              '<bold>Not matchable:</bold> < 60',
+              '<bold>Very good:</bold> highest need plus good fit',
+              '<bold>Acceptable:</bold> compatible and some need',
+              '<bold>Not matchable:</bold> blocked by a hard condition',
             ],
             style: { marginBottom: theme.spacing.medium },
           },
