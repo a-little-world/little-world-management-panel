@@ -8,6 +8,7 @@ import {
   ProgressRing,
   ProgressRingTones,
   Tag,
+  TagAppearance,
   TagSizes,
   Text,
   TextTypes,
@@ -191,6 +192,61 @@ const StyledMatchReport = styled(MatchReport)`
   margin-bottom: ${({ theme }) => theme.spacing.xxsmall};
 `;
 
+const SCORE_FACTOR_LABELS: Record<string, string> = {
+  learner_vs_volunteer: 'Learner vs Volunteer',
+  gender: 'Gender',
+  time_slot_overlap: 'Time Slot Overlap',
+  language_level: 'Language Level',
+  interest_overlap: 'Interests',
+  postal_code_distance: 'Postal Code Distance',
+  already_matched_or_proposed: 'Already Matched or Proposed',
+  waiting_time: 'Waiting Time',
+  first_search_bonus: 'First Search Bonus',
+  healthy_active_match_penalty: 'Healthy Active Match Penalty',
+  match_in_past: 'Match History',
+  target_group: 'Target Group',
+};
+
+const ScoreSnapshotSection = ({ snapshot }: { snapshot: any }) => {
+  if (!snapshot || !snapshot.breakdown?.length) return null;
+
+  return (
+    <TimestampSection>
+      <SectionLabel>Score at match time</SectionLabel>
+      <InfoGrid>
+        <DataField title="Total score" value={snapshot.total_score} />
+        <DataField
+          title="Matchable"
+          value={
+            <Tag
+              appearance={
+                snapshot.matchable
+                  ? TagAppearance.success
+                  : TagAppearance.error
+              }
+              size={TagSizes.small}
+            >
+              {snapshot.matchable ? 'Matchable' : 'Not valid'}
+            </Tag>
+          }
+        />
+        <DataField title="Scoring version" value={snapshot.scoring_version} />
+      </InfoGrid>
+      {snapshot.breakdown.map((entry: any) => (
+        <DataField
+          key={entry.score_function}
+          title={SCORE_FACTOR_LABELS[entry.score_function] ?? entry.score_function}
+          value={
+            <Text type={TextTypes.Body5}>
+              {entry.score} {entry.matchable ? '' : '(blocks match)'}
+            </Text>
+          }
+        />
+      ))}
+    </TimestampSection>
+  );
+};
+
 const UserInfo = ({ user, match }: { match: any; user: any }) => (
   <UserInfoContainer>
     <Link
@@ -350,6 +406,7 @@ const MatchCard = (props: MatchCardProps) => {
               )}
             />
           </InfoGrid>
+          <ScoreSnapshotSection snapshot={match.score_snapshot} />
           <TimestampSection>
             <SectionLabel>Recent activity</SectionLabel>
             <DataField
