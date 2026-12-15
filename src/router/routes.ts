@@ -30,6 +30,7 @@ export const MATCHES_LIST_ROUTE = '/matches/';
 export const MATCHING_ROUTE = '/match-info/';
 export const PREMATCH_APPOINTMENTS_ROUTE = '/prematch-appointments/';
 export const SCORES_ROUTE = '/scores/';
+export const SCORING_SETTINGS_ROUTE = '/scoring-settings/';
 export const SEND_DYNAMIC_EMAIL_ROUTE =
   '/send-dynamic-email/:emailTemplateName/';
 export const STATS_ROUTE = '/stats/';

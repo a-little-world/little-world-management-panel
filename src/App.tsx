@@ -40,6 +40,7 @@ import Matching from './components/views/Matching';
 import OpenChatChat from './components/views/OpenChatChat';
 import PrematchingAppointments from './components/views/PrematchingAppointments';
 import Scores from './components/views/Scores';
+import ScoringSettings from './components/views/ScoringSettings';
 import Stats from './components/views/Stats';
 import SupportTaskDetail from './components/views/SupportTaskDetail';
 import SupportTasksOverview from './components/views/SupportTasksOverview';
@@ -113,6 +114,7 @@ import {
   RANDOM_CALLS_ROUTE,
   REPORTING_BUGS_DOCUMENTATION_ROUTE,
   SCORES_ROUTE,
+  SCORING_SETTINGS_ROUTE,
   SEND_DYNAMIC_EMAIL_ROUTE,
   SHORT_LINKS_ROUTE,
   STATS_ROUTE,
@@ -284,6 +286,15 @@ const router = createBrowserRouter(
             </RequireCapability>
           ),
           ...routeTitle('Scores'),
+        },
+        {
+          path: SCORING_SETTINGS_ROUTE,
+          element: (
+            <RequireCapability capability={'scoring_settings'}>
+              <ScoringSettings />
+            </RequireCapability>
+          ),
+          ...routeTitle('Scoring settings'),
         },
         {
           path: EMAILS_ROUTE,

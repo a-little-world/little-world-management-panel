@@ -19,8 +19,11 @@ import useSWR from 'swr';
 import {
   burstUpdateMatchingScores,
   clearActiveBurstCalculation,
+  ScoringSettingsRow,
+  ScoringTagRow,
 } from '../../api/index';
 import { LANGUAGES } from '../../constants';
+import { usePanelCapabilities } from '../../helpers/panelCapabilities';
 import { formatDate, formatTime } from '../../helpers/date';
 import {
   dataFetcher,
@@ -31,7 +34,6 @@ import {
 import Modal from '../atoms/Modal';
 import Pagination from '../atoms/Pagination';
 import { ScoresTable } from '../blocks/ScoresTable';
-import { MatchingPlanPanel } from '../blocks/MatchingPlanPanel';
 import Matching from './Matching';
 
 interface BurstMatchingState {
@@ -135,6 +137,17 @@ function useScoringLists() {
   );
 }
 
+function useScoringSettings(enabled: boolean) {
+  return useSWR<ScoringSettingsRow[]>(
+    enabled ? '/api/matching/scoring_settings/' : null,
+    dataFetcher,
+  );
+}
+
+function useScoringTags() {
+  return useSWR<ScoringTagRow[]>('/api/matching/scoring_tags/', dataFetcher);
+}
+
 const StyledDropdown = styled(Select)`
   div[data-radix-popper-content-wrapper] {
     z-index: 20 !important;
@@ -207,12 +220,16 @@ function BurstUpdateDialog({
   setTaskIds,
   onBurstStarted,
   scoringList,
+  scoringSettingsId,
+  tag,
 }: {
   open: boolean;
   onClose: () => void;
   setTaskIds: (ids: string[]) => void;
   onBurstStarted?: () => void;
   scoringList: string;
+  scoringSettingsId?: number | null;
+  tag?: string | null;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -231,6 +248,11 @@ function BurstUpdateDialog({
         <CardHeader>
           Do you want to perform a burst update for these users?
         </CardHeader>
+        <Text>
+          {tag
+            ? `Scores will be calculated for the pool '${tag}'. Only that pool is replaced; other tags stay.`
+            : 'Scores will be calculated without a pool tag.'}
+        </Text>
 
         {error && (
           <StatusMessage type={StatusTypes.Error} visible>
@@ -247,6 +269,8 @@ function BurstUpdateDialog({
             burstUpdateMatchingScores({
               parallel_tasks: 40,
               scoring_list: scoringList,
+              scoring_settings: scoringSettingsId,
+              tag,
               onSuccess: results => {
                 const ids = Array.isArray(results)
                   ? results
@@ -311,6 +335,8 @@ function ForceResetWarningDialog({
 export function Scores() {
   let [searchParams, setSearchParams] = useSearchParams();
   const { clearMatching } = useGlobalState();
+  const can = usePanelCapabilities();
+  const canManageScoringSettings = can('scoring_settings');
 
   const [burstUpdateDialogOpen, setBurstUpdateDialogOpen] = useState(false);
   const [burstTaskIds, setBurstTaskIds] = useState<string[]>([]);
@@ -324,6 +350,7 @@ export function Scores() {
 
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [scoringList, setScoringList] = useState<string>('default');
+  const [scoringSettingsId, setScoringSettingsId] = useState<number | null>(null);
   const [forceResetWarningOpen, setForceResetWarningOpen] = useState(false);
   const [isForceClearing, setIsForceClearing] = useState(false);
 
@@ -333,6 +360,12 @@ export function Scores() {
     error: scoringListsError,
     isLoading: scoringListsLoading,
   } = useScoringLists();
+  const { data: scoringSettingsOptions } = useScoringSettings(
+    canManageScoringSettings,
+  );
+  const { data: scoringTagOptions } = useScoringTags();
+  const selectedTag = searchParams.get('tag') ?? '';
+  const selectedPoolValue = selectedTag || '__all_pools__';
 
   // Fall back to the first list if the selected one no longer exists on the backend.
   useEffect(() => {
@@ -343,6 +376,19 @@ export function Scores() {
       setScoringList(scoringListOptions[0].value);
     }
   }, [scoringListOptions, scoringList]);
+
+  useEffect(() => {
+    if (!scoringSettingsOptions?.length) return;
+    const currentExists = scoringSettingsOptions.some(
+      option => option.id === scoringSettingsId,
+    );
+    if (!currentExists) {
+      const fallback =
+        scoringSettingsOptions.find(option => option.is_default) ??
+        scoringSettingsOptions[0];
+      setScoringSettingsId(fallback.id);
+    }
+  }, [scoringSettingsOptions, scoringSettingsId]);
 
   const {
     scoresList,
@@ -366,6 +412,15 @@ export function Scores() {
     } else {
       searchParams.delete('current_match_suggestion');
       searchParams.delete('matchable');
+    }
+    setSearchParams(searchParams);
+  };
+
+  const changeTag = (value: string) => {
+    if (value) {
+      searchParams.set('tag', value);
+    } else {
+      searchParams.delete('tag');
     }
     setSearchParams(searchParams);
   };
@@ -406,6 +461,8 @@ export function Scores() {
         setTaskIds={setBurstTaskIds}
         onBurstStarted={revalidateBurst}
         scoringList={scoringList}
+        scoringSettingsId={scoringSettingsId}
+        tag={selectedTag || null}
       />
       <ForceResetWarningDialog
         open={forceResetWarningOpen}
@@ -447,6 +504,37 @@ export function Scores() {
                   Failed to load scoring lists. Reload the page to try again.
                 </StatusMessage>
               )}
+              <StyledDropdown
+                label="Matching pool"
+                value={selectedPoolValue}
+                maxWidth="220px"
+                options={[
+                  { label: 'All pools', value: '__all_pools__' },
+                  ...(scoringTagOptions ?? []).map(tag => ({
+                    label: tag.name,
+                    value: tag.slug,
+                  })),
+                ]}
+                onValueChange={value =>
+                  changeTag(value === '__all_pools__' ? '' : value)
+                }
+                placeholder="Select a pool..."
+                cannotError
+              />
+              {canManageScoringSettings ? (
+                <StyledDropdown
+                  label="Scoring settings"
+                  value={String(scoringSettingsId ?? '')}
+                  maxWidth="240px"
+                  options={(scoringSettingsOptions ?? []).map(settings => ({
+                    label: `${settings.name}${settings.is_default ? ' (default)' : ''}`,
+                    value: String(settings.id),
+                  }))}
+                  onValueChange={value => setScoringSettingsId(Number(value))}
+                  placeholder="Default settings"
+                  cannotError
+                />
+              ) : null}
               <StyledDropdown
                 label="Score type"
                 value={currentDropdownValue}
@@ -534,7 +622,6 @@ export function Scores() {
         )}
       </ScoresToolbarWrapper>
 
-      <MatchingPlanPanel />
       <ScoresTable
         loading={scoresLoading}
         scoresList={scoresList?.results ?? []}
