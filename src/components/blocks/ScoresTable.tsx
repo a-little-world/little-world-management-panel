@@ -27,6 +27,7 @@ const SCORES_FIELDS = [
   { key: 'user2', label: 'User 2' },
   { key: 'matchable', label: 'Matchable' },
   { key: 'score', label: 'Score' },
+  { key: 'tags', label: 'Pools' },
   { key: 'latest_update', label: 'Last Updated' },
 ];
 
@@ -122,6 +123,23 @@ export function ScoresTable({
                           >
                             {score.matchable ? 'Matchable' : 'Not valid'}
                           </Tag>
+                        </TableCell>
+                      );
+
+                    if (key === 'tags')
+                      return (
+                        <TableCell key={score.id + key}>
+                          <div className="flex flex-wrap gap-1">
+                            {(score.tags ?? []).map((tag: string) => (
+                              <Tag
+                                key={tag}
+                                appearance={TagAppearance.outline}
+                                size={TagSizes.small}
+                              >
+                                {tag}
+                              </Tag>
+                            ))}
+                          </div>
                         </TableCell>
                       );
 
