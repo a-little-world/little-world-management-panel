@@ -90,18 +90,8 @@ export const EMAIL_CATEGORIES = [
   EmailCategories.Marketing,
 ];
 
-// The backend config carries both the panel grouping (`category_id`) and the user's
-// notification preference (`notification_category`); the automation sync reads its
-// unsubscribe flag from the notification category.
-export type EmailConfigCategory = {
-  id: string;
-  name?: string;
-  description?: string;
-  unsubscribe: boolean;
-};
-
+// `category_id` is the panel grouping, `notification_category` the user's notification setting
 export type EmailConfig = {
-  categories: Record<string, EmailConfigCategory>;
   emails: Record<
     string,
     { category_id?: string | null; notification_category: string | null }
@@ -111,7 +101,7 @@ export type EmailConfig = {
 export const EMAIL_CONFIG_ENDPOINT = '/api/matching/emails/config/';
 export const EMAIL_CATEGORIES_ENDPOINT = '/api/matching/emails/categories/';
 
-export type EmailCategoryConfig = { id: string; unsubscribe: boolean };
+export type EmailCategoryConfig = { id: string };
 export type EmailCategoryMap = Record<string, EmailCategoryConfig>;
 
 export const getUnsubscribeUrlForCategoryId = (
