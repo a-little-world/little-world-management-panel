@@ -19,7 +19,11 @@ import {
   RANDOM_CALL_LOBBY_HISTORY_ENDPOINT,
   TasksData,
 } from '../../../api/randomCalls';
-import { formatDate, formatEventTime } from '../../../helpers/date';
+import {
+  formatDate,
+  formatDurationSeconds,
+  formatEventTime,
+} from '../../../helpers/date';
 import {
   AudienceSegment,
   formatSuccessfulCallUserPct,
@@ -264,6 +268,12 @@ function RandomCallHistory() {
                     />
                   )}
                   <Stat label="Total Calls" stat={snapshot.completed_calls} />
+                  <Stat
+                    label="Total Call Time"
+                    stat={formatDurationSeconds(snapshot.total_call_seconds, {
+                      includeSeconds: false,
+                    })}
+                  />
                   <Stat
                     label="Users with successful call"
                     stat={formatSuccessfulCallUserPct(snapshot)}

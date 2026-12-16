@@ -77,6 +77,8 @@ export interface LobbyInstanceSnapshot {
   /** Completed calls that ran at least MIN_SUCCESSFUL_CALL_SECONDS (server-side constant). */
   successful_calls: number;
   users_with_successful_calls: number;
+  /** Summed duration of completed calls, counting only LiveKit time where both users were active. */
+  total_call_seconds: number;
   learner_count: number;
   volunteer_count: number;
   bucket_mismatch: number;

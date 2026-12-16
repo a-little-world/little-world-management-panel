@@ -32,7 +32,11 @@ import {
   MatchProposal,
   resetLobby,
 } from '../../../api/randomCalls';
-import { formatDate, formatEventTime } from '../../../helpers/date';
+import {
+  formatDate,
+  formatDurationSeconds,
+  formatEventTime,
+} from '../../../helpers/date';
 import {
   AudienceSegment,
   formatSuccessfulCallUserPct,
@@ -851,6 +855,14 @@ function RandomCallManagement({
             />
             {snapshot && (
               <Stat label="Completed Calls" stat={snapshot.completed_calls} />
+            )}
+            {snapshot && (
+              <Stat
+                label="Total Call Time"
+                stat={formatDurationSeconds(snapshot.total_call_seconds, {
+                  includeSeconds: false,
+                })}
+              />
             )}
             {snapshot && (
               <Stat
