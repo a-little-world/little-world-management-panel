@@ -70,12 +70,8 @@ const communityEmails = {
       { type: ContentTypes.TemplateTag, text: '{% endfor %}' },
       { type: ContentTypes.TemplateTag, text: '{% endif %}' },
       {
-        type: ContentTypes.Paragraph,
-        text: communityText['automatic-emails-community-weekly.block-9'],
-      },
-      {
         type: ContentTypes.Button,
-        text: communityText['automatic-emails-community-weekly.block-10'],
+        text: communityText['automatic-emails-community-weekly.block-9'],
         href: BackendVars.randomCallsUrl,
       },
       { type: ContentTypes.TemplateTag, text: '{% endif %}' },
@@ -83,7 +79,7 @@ const communityEmails = {
       { type: ContentTypes.TemplateTag, text: '{% if group_events %}' },
       {
         type: ContentTypes.Paragraph,
-        text: communityText['automatic-emails-community-weekly.block-11'],
+        text: communityText['automatic-emails-community-weekly.block-10'],
       },
       {
         type: ContentTypes.TemplateTag,
@@ -92,29 +88,33 @@ const communityEmails = {
       {
         type: ContentTypes.Sentence,
         bold: true,
-        text: communityText['automatic-emails-community-weekly.block-12'],
+        text: communityText['automatic-emails-community-weekly.block-11'],
       },
       {
         type: ContentTypes.TemplateTag,
         text: '{% for session in event.sessions %}',
       },
+      // The last session is a paragraph, so its bottom margin separates this event from the next.
+      { type: ContentTypes.TemplateTag, text: '{% if forloop.last %}' },
+      {
+        type: ContentTypes.Paragraph,
+        text: communityText['automatic-emails-community-weekly.block-12'],
+      },
+      { type: ContentTypes.TemplateTag, text: '{% else %}' },
       {
         type: ContentTypes.Sentence,
+        text: communityText['automatic-emails-community-weekly.block-12'],
+      },
+      { type: ContentTypes.TemplateTag, text: '{% endif %}' },
+      { type: ContentTypes.TemplateTag, text: '{% endfor %}' },
+      { type: ContentTypes.TemplateTag, text: '{% endfor %}' },
+      {
+        type: ContentTypes.Paragraph,
         text: communityText['automatic-emails-community-weekly.block-13'],
-      },
-      { type: ContentTypes.TemplateTag, text: '{% endfor %}' },
-      {
-        type: ContentTypes.Paragraph,
-        text: communityText['automatic-emails-community-weekly.block-14'],
-      },
-      { type: ContentTypes.TemplateTag, text: '{% endfor %}' },
-      {
-        type: ContentTypes.Paragraph,
-        text: communityText['automatic-emails-community-weekly.block-15'],
       },
       {
         type: ContentTypes.Button,
-        text: communityText['automatic-emails-community-weekly.block-16'],
+        text: communityText['automatic-emails-community-weekly.block-14'],
         href: BackendVars.groupCallsUrl,
       },
       { type: ContentTypes.TemplateTag, text: '{% endif %}' },
