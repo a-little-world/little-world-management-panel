@@ -304,3 +304,19 @@ export const CRIMSON_40 = '#8a2a2a';
 export const AMBER_40 = '#7a4a00';
 export const MAROON_40 = '#4a1f1f';
 export const PURPLE_40 = '#5b2c87';
+
+// Distinct line colors for charts with many series
+export const CHART_SERIES_COLORS = [
+  '#1f77b4',
+  '#ff7f0e',
+  '#2ca02c',
+  '#d62728',
+  '#9467bd',
+  '#8c564b',
+  '#e377c2',
+  '#7f7f7f',
+  '#bcbd22',
+  '#17becf',
+  '#393b79',
+  '#ad494a',
+];
