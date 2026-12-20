@@ -55,11 +55,15 @@ import AutoEmailStatusTag, {
   AutoEmailStatus,
 } from '../../atoms/AutoEmailStatusTag';
 import LoadingSpinner from '../../atoms/LoadingSpinner';
-import { usePanelCapabilities } from '../../../helpers/panelCapabilities';
+import {
+  usePanelCapabilities,
+  usePanelUser,
+} from '../../../helpers/panelCapabilities';
 import Modal from '../../atoms/Modal';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../atoms/Tabs';
 import { DataTable } from '../../blocks/DataTable';
 import EmailLogTab, { EMAIL_LOG_PARAMS } from './EmailLogTab';
+import EmailMonitoringTab from './EmailMonitoringTab';
 
 interface AutoEmailFlags {
   [templateId: string]: {
@@ -105,7 +109,7 @@ const TabPanel = styled.div`
   `}
 `;
 
-type EmailsTab = 'automated' | 'dynamic' | 'log';
+type EmailsTab = 'automated' | 'dynamic' | 'log' | 'monitoring';
 
 const TopBar = styled.div`
   display: flex;
@@ -349,10 +353,13 @@ const Emails = () => {
   const can = usePanelCapabilities();
   const canAutomated = can('automated_emails');
   const canDynamic = can('dynamic_emails');
+  const isStaff = Boolean(usePanelUser()?.is_staff);
+  const canMonitor = canAutomated && can('statistics') && isStaff;
   const visibleTabs: EmailsTab[] = [
     ...(canAutomated ? (['automated'] as const) : []),
     ...(canDynamic ? (['dynamic'] as const) : []),
     ...(canAutomated ? (['log'] as const) : []),
+    ...(canMonitor ? (['monitoring'] as const) : []),
   ];
 
   const { data: backendEmailConfiguration } = useSWR<EmailConfig>(
@@ -450,6 +457,9 @@ const Emails = () => {
           )}
           {canDynamic && <TabsTrigger value="dynamic">Dynamic</TabsTrigger>}
           {canAutomated && <TabsTrigger value="log">Email Log</TabsTrigger>}
+          {canMonitor && (
+            <TabsTrigger value="monitoring">Monitoring</TabsTrigger>
+          )}
         </TabsList>
         {canAutomated && (
           <TabsContent value="automated">
@@ -473,7 +483,8 @@ const Emails = () => {
                 &quot;Emulated&quot; emails are logged but never delivered, and
                 &quot;Off&quot; emails are disabled entirely. &quot;Always
                 on&quot; emails have no setting and are sent whenever their
-                event happens; &quot;Obsolete&quot; emails are not sent anywhere.
+                event happens; &quot;Obsolete&quot; emails are not sent
+                anywhere.
               </Text>
               {can('documentation') && (
                 <div>
@@ -548,6 +559,14 @@ const Emails = () => {
             <TabPanel>
               <Text type={TextTypes.Heading4}>Email Log</Text>
               <EmailLogTab />
+            </TabPanel>
+          </TabsContent>
+        )}
+        {canMonitor && (
+          <TabsContent value="monitoring">
+            <TabPanel>
+              <Text type={TextTypes.Heading4}>Monitoring</Text>
+              <EmailMonitoringTab />
             </TabPanel>
           </TabsContent>
         )}
