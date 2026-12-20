@@ -6,15 +6,13 @@
   "automatic-emails-community-weekly.block-3": "Diese Woche warten wieder Gruppengespräche und Zufallsgespräche auf dich. Eine gute Gelegenheit, Deutsch zu sprechen und neue Leute zu treffen.",
   "automatic-emails-community-weekly.block-4": "Diese Woche warten wieder Gruppengespräche und Zufallsgespräche auf dich. Eine gute Gelegenheit, Menschen beim Deutschlernen zu unterstützen und nette Leute zu treffen.",
   "automatic-emails-community-weekly.block-5": "Alle Uhrzeiten sind in deutscher Zeit (Berlin) angegeben.",
-  "automatic-emails-community-weekly.block-6": "Diese Woche finden folgende Zufallsgespräche statt:",
-  "automatic-emails-community-weekly.block-7": "📞 Zufallsgespräche: {{ session }}",
+  "automatic-emails-community-weekly.block-6": "Lerne diese Woche bei unseren Zufallsgesprächen neue Gesprächspartner:innen in kurzen 1:1-Gesprächen kennen:",
+  "automatic-emails-community-weekly.block-7": "📞 {{ session }}",
   "automatic-emails-community-weekly.block-8": "Am Wochenende:",
-  "automatic-emails-community-weekly.block-9": "Lerne neue Gesprächspartner:innen in kurzen 1:1-Gesprächen kennen. Du trittst einem offenen Warteraum bei und wirst zufällig mit anderen für kurze Gespräche verbunden. Klicke auf deiner Startseite auf „Zufallsgespräche“, um teilzunehmen.",
-  "automatic-emails-community-weekly.block-10": "Zur Seite „Zufallsgespräche“",
-  "automatic-emails-community-weekly.block-11": "Diese Woche finden folgende Gruppengespräche statt:",
-  "automatic-emails-community-weekly.block-12": "{{ event.title }}",
-  "automatic-emails-community-weekly.block-13": "{{ session }}",
-  "automatic-emails-community-weekly.block-14": "{{ event.description_html|safe }}",
-  "automatic-emails-community-weekly.block-15": "Alle Infos und die Teilnahme-Links findest du auf der Gruppengespräche-Seite:",
-  "automatic-emails-community-weekly.block-16": "Zu den Gruppengesprächen"
+  "automatic-emails-community-weekly.block-9": "Zur Seite „Zufallsgespräche“",
+  "automatic-emails-community-weekly.block-10": "Diese Woche finden folgende Gruppengespräche statt:",
+  "automatic-emails-community-weekly.block-11": "{{ event.title }}",
+  "automatic-emails-community-weekly.block-12": "{{ session }}",
+  "automatic-emails-community-weekly.block-13": "Alle Infos und die Teilnahme-Links findest du auf der Gruppengespräche-Seite:",
+  "automatic-emails-community-weekly.block-14": "Zu den Gruppengesprächen"
 }
