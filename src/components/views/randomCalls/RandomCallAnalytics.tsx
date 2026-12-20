@@ -18,7 +18,7 @@ import {
   fetchLobbyAnalytics,
   RANDOM_CALL_LOBBY_ANALYTICS_ENDPOINT,
 } from '../../../api/randomCalls';
-import { formatEventTime } from '../../../helpers/date';
+import { formatDurationSeconds, formatEventTime } from '../../../helpers/date';
 import { formatSuccessfulCallUserPct } from '../../../helpers/randomCallStats';
 import { DatePicker } from '../../atoms/DatePicker';
 import {
@@ -56,6 +56,7 @@ const ORDERING_OPTIONS = [
   { label: 'Most proposals', value: '-proposals_total' },
   { label: 'Most accepted proposals', value: '-proposals_accepted' },
   { label: 'Most completed calls', value: '-completed_calls' },
+  { label: 'Most failed joins', value: '-proposals_join_failed' },
 ];
 
 function parseDateParam(value: string | null): Date | null {
@@ -180,7 +181,9 @@ function RandomCallAnalytics() {
                     <TableHead>Accepted</TableHead>
                     <TableHead>Rejected</TableHead>
                     <TableHead>Expired</TableHead>
+                    <TableHead>Failed to join</TableHead>
                     <TableHead>Completed calls</TableHead>
+                    <TableHead>Total call time</TableHead>
                     <TableHead>Users with call</TableHead>
                     <TableHead>Learners</TableHead>
                     <TableHead>Volunteers</TableHead>
@@ -207,7 +210,13 @@ function RandomCallAnalytics() {
                       <TableCell>{row.proposals_accepted}</TableCell>
                       <TableCell>{row.proposals_rejected}</TableCell>
                       <TableCell>{row.proposals_expired}</TableCell>
+                      <TableCell>{row.proposals_join_failed}</TableCell>
                       <TableCell>{row.completed_calls}</TableCell>
+                      <TableCell>
+                        {formatDurationSeconds(row.total_call_seconds, {
+                          includeSeconds: false,
+                        })}
+                      </TableCell>
                       <TableCell>{formatSuccessfulCallUserPct(row)}</TableCell>
                       <TableCell>{row.learner_count}</TableCell>
                       <TableCell>{row.volunteer_count}</TableCell>

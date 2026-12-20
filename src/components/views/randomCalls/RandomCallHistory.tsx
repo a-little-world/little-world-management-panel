@@ -189,6 +189,7 @@ function RandomCallHistory() {
     accepted: [],
     rejected: [],
     expired: [],
+    join_failed: [],
     dangling: [],
   };
   const lobby_participants = lobbyData?.lobby_participants || [];
@@ -346,6 +347,15 @@ function RandomCallHistory() {
                     )}
                   />
                   <Stat
+                    label="Failed to Join Call"
+                    stat={proposal_statistics.join_failed_count}
+                    breakdown={proposalPairBreakdown(
+                      proposal_statistics,
+                      'join_failed',
+                      segment,
+                    )}
+                  />
+                  <Stat
                     label="Dangling Proposals"
                     stat={proposal_statistics.dangling_count}
                   />
@@ -375,6 +385,9 @@ function RandomCallHistory() {
                   <TabsTrigger value="expired">
                     Expired ({proposal_statistics.expired_count})
                   </TabsTrigger>
+                  <TabsTrigger value="join_failed">
+                    Failed to Join ({proposal_statistics.join_failed_count})
+                  </TabsTrigger>
                   <TabsTrigger value="dangling">
                     Dangling ({proposal_statistics.dangling_count})
                   </TabsTrigger>
@@ -397,6 +410,13 @@ function RandomCallHistory() {
                   <MatchProposalsTable
                     matches={match_proposals.expired}
                     segment={segment}
+                  />
+                </TabsContent>
+                <TabsContent value="join_failed">
+                  <MatchProposalsTable
+                    matches={match_proposals.join_failed}
+                    segment={segment}
+                    emptyMessage="No failed joins."
                   />
                 </TabsContent>
                 <TabsContent value="dangling">

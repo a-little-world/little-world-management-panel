@@ -37,6 +37,8 @@ export interface LobbyParticipant {
   unsuccessful_proposals: number;
   accepted_proposals: number;
   longest_call_duration_seconds: number;
+  /** Summed time in completed calls where both users were active. */
+  total_call_duration_seconds: number;
   profile: {
     first_name: string;
     image_type: string;
@@ -71,6 +73,8 @@ export interface LobbyInstanceSnapshot {
   proposals_accepted: number;
   proposals_rejected: number;
   proposals_expired: number;
+  /** Both accepted, but the call never started: at least one side never reached the LiveKit room. */
+  proposals_join_failed: number;
   proposals_pending: number;
   proposals_dangling: number;
   completed_calls: number;
@@ -94,6 +98,7 @@ type SnapshotProposalBucketFields = Pick<
   | 'proposals_accepted'
   | 'proposals_rejected'
   | 'proposals_expired'
+  | 'proposals_join_failed'
   | 'proposals_pending'
   | 'proposals_dangling'
 >;
@@ -106,6 +111,7 @@ export function snapshotProposalPartsTotal(
     snapshot.proposals_accepted +
     snapshot.proposals_rejected +
     snapshot.proposals_expired +
+    snapshot.proposals_join_failed +
     snapshot.proposals_pending +
     snapshot.proposals_dangling
   );
@@ -153,13 +159,18 @@ export interface LobbyInstanceData {
     accepted: MatchProposal[];
     rejected: MatchProposal[];
     expired: MatchProposal[];
+    join_failed: MatchProposal[];
     dangling: MatchProposal[];
   };
   proposal_statistics: LobbyProposalStatistics;
 }
 
 /** Outcome buckets that carry a learner-learner / learner-volunteer split. */
-export type ProposalOutcomeBucket = 'accepted' | 'rejected' | 'expired';
+export type ProposalOutcomeBucket =
+  | 'accepted'
+  | 'rejected'
+  | 'expired'
+  | 'join_failed';
 
 export interface LobbyProposalStatistics {
   total_matches: number;
@@ -167,6 +178,7 @@ export interface LobbyProposalStatistics {
   accepted_count: number;
   rejected_count: number;
   expired_count: number;
+  join_failed_count: number;
   dangling_count: number;
   accepted_learner_learner_count: number;
   accepted_learner_volunteer_count: number;
@@ -177,6 +189,9 @@ export interface LobbyProposalStatistics {
   expired_learner_learner_count: number;
   expired_learner_volunteer_count: number;
   expired_other_count: number;
+  join_failed_learner_learner_count: number;
+  join_failed_learner_volunteer_count: number;
+  join_failed_other_count: number;
 }
 
 export interface TasksData {
