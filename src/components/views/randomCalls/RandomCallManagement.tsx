@@ -32,7 +32,11 @@ import {
   MatchProposal,
   resetLobby,
 } from '../../../api/randomCalls';
-import { formatDate, formatEventTime } from '../../../helpers/date';
+import {
+  formatDate,
+  formatDurationSeconds,
+  formatEventTime,
+} from '../../../helpers/date';
 import {
   AudienceSegment,
   formatSuccessfulCallUserPct,
@@ -102,6 +106,7 @@ interface LobbyData {
     accepted: MatchProposal[];
     rejected: MatchProposal[];
     expired: MatchProposal[];
+    join_failed: MatchProposal[];
     dangling: MatchProposal[];
   };
   lobby_participants: LobbyParticipant[];
@@ -854,6 +859,14 @@ function RandomCallManagement({
             )}
             {snapshot && (
               <Stat
+                label="Total Call Time"
+                stat={formatDurationSeconds(snapshot.total_call_seconds, {
+                  includeSeconds: false,
+                })}
+              />
+            )}
+            {snapshot && (
+              <Stat
                 label="Users with successful call"
                 stat={formatSuccessfulCallUserPct(snapshot)}
                 breakdown={[
@@ -913,6 +926,15 @@ function RandomCallManagement({
                   segment,
                 )}
               />
+              <Stat
+                label="Failed to Join Call"
+                stat={proposal_statistics.join_failed_count}
+                breakdown={proposalPairBreakdown(
+                  proposal_statistics,
+                  'join_failed',
+                  segment,
+                )}
+              />
               <Stat label="Dangling proposals" stat={danglingCount} />
             </StatCards>
           </ProvisionalBucketStats>
@@ -949,7 +971,7 @@ function RandomCallManagement({
         <Section>
           <SectionTitle>Proposals</SectionTitle>
           <Tabs defaultValue="pending">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="pending">
                 Pending ({proposal_statistics.pending_count})
               </TabsTrigger>
@@ -961,6 +983,9 @@ function RandomCallManagement({
               </TabsTrigger>
               <TabsTrigger value="expired">
                 Expired ({proposal_statistics.expired_count})
+              </TabsTrigger>
+              <TabsTrigger value="join_failed">
+                Failed to Join ({proposal_statistics.join_failed_count})
               </TabsTrigger>
             </TabsList>
             <TabsContent value="pending">
@@ -986,6 +1011,13 @@ function RandomCallManagement({
               <MatchProposalsTable
                 matches={match_proposals.expired}
                 segment={segment}
+              />
+            </TabsContent>
+            <TabsContent value="join_failed">
+              <MatchProposalsTable
+                matches={match_proposals.join_failed ?? []}
+                segment={segment}
+                emptyMessage="No failed joins."
               />
             </TabsContent>
           </Tabs>

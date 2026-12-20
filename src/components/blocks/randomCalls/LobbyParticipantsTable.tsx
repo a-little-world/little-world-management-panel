@@ -63,6 +63,7 @@ export default function LobbyParticipantsTable({
           <TableHead>First joined</TableHead>
           <TableHead>Completed Calls</TableHead>
           <TableHead>Successful</TableHead>
+          <TableHead>Total Call Time</TableHead>
           <TableHead>Longest Call</TableHead>
           <TableHead>Accepted Proposals</TableHead>
           <TableHead>Unsuccessful Proposals</TableHead>
@@ -108,6 +109,9 @@ export default function LobbyParticipantsTable({
             </TableCell>
             <TableCell>{participant.completed_calls}</TableCell>
             <TableCell>{participant.successful_calls}</TableCell>
+            <TableCell>
+              {formatDurationSeconds(participant.total_call_duration_seconds)}
+            </TableCell>
             <TableCell>
               {formatDurationSeconds(participant.longest_call_duration_seconds)}
             </TableCell>
