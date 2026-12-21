@@ -2,13 +2,21 @@ import { UserProfile } from '../components/blocks/ObjectHistory';
 import { apiFetch } from './helpers';
 import { RelatedUserProfile, TaskStatus } from './supportTasks';
 
-export const ADMIN_FEEDBACK_ENDPOINT = '/api/admin/feedback/';
+export const ADMIN_FEEDBACK_ENDPOINT = '/api/admin/help_messages/';
 
-export type FeedbackKind = 'general' | 'bug';
+export type FeedbackKind =
+  | 'general'
+  | 'technical'
+  | 'call_quality'
+  | 'report_user'
+  | 'report_partner';
 
 export const FEEDBACK_KIND_LABELS: Record<FeedbackKind, string> = {
   general: 'General',
-  bug: 'Bug',
+  technical: 'Bug',
+  call_quality: 'Call quality',
+  report_user: 'User report',
+  report_partner: 'Partner report',
 };
 
 export const FEEDBACK_PLATFORM_LABELS: Record<string, string> = {
@@ -19,19 +27,22 @@ export const FEEDBACK_PLATFORM_LABELS: Record<string, string> = {
 export interface AdminFeedback {
   id: number;
   kind: FeedbackKind;
-  details: { rating?: number; area?: string };
   message: string;
-  platform: string;
-  device: Record<string, string | number | boolean | null>;
+  keywords: string[];
+  rating: number | null;
+  device_info: Record<string, string | number | boolean | null>;
+  origin: string | null;
   status: TaskStatus;
   github_issue_url: string;
   created_at: string;
   user_profile: UserProfile | null;
-  attachments: string[];
+  reported_user_profile: UserProfile | null;
 }
 
 export interface AdminFeedbackDetail extends AdminFeedback {
   user_profile: RelatedUserProfile | null;
+  reported_user_profile: RelatedUserProfile | null;
+  attachments: string[];
 }
 
 export interface AdminFeedbackList {

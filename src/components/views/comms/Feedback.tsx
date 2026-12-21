@@ -26,7 +26,6 @@ import {
   AdminFeedbackDetail,
   FEEDBACK_KIND_LABELS,
   FEEDBACK_PLATFORM_LABELS,
-  FeedbackKind,
   fetchFeedback,
   fetchFeedbackDetail,
   updateFeedback,
@@ -198,24 +197,17 @@ const ContextCell = styled(Text).attrs({
   white-space: nowrap;
 `;
 
-const FEEDBACK_CONTEXT: Record<
-  FeedbackKind,
-  {
-    label: string;
-    render: (details: AdminFeedback['details']) => React.ReactNode;
-  }
-> = {
-  general: {
-    label: 'Rating',
-    render: ({ rating = 0 }) => (
-      <Stars>{'★'.repeat(rating) + '☆'.repeat(5 - rating)}</Stars>
-    ),
-  },
-  bug: { label: 'Location', render: ({ area }) => area },
-};
+const feedbackContext = ({ rating, keywords }: AdminFeedback) =>
+  rating ? (
+    <Stars>{'★'.repeat(rating) + '☆'.repeat(5 - rating)}</Stars>
+  ) : (
+    keywords.join(', ')
+  );
 
-const feedbackContext = ({ kind, details }: AdminFeedback) =>
-  FEEDBACK_CONTEXT[kind].render(details);
+const platformLabel = ({ device_info }: AdminFeedback) => {
+  const platform = String(device_info.platform ?? '');
+  return FEEDBACK_PLATFORM_LABELS[platform] ?? platform;
+};
 
 const userName = (feedback: AdminFeedback) =>
   feedback.user_profile
@@ -290,9 +282,10 @@ function buildColumns(
         </Text>
       ),
     }),
-    columnHelper.accessor('platform', {
+    columnHelper.display({
+      id: 'platform',
       header: 'Platform',
-      cell: ({ getValue }) => <Text>{getValue()}</Text>,
+      cell: ({ row }) => <Text>{platformLabel(row.original)}</Text>,
     }),
     columnHelper.accessor('github_issue_url', {
       header: 'GitHub',
@@ -312,7 +305,7 @@ function buildColumns(
   ];
 }
 
-function DeviceDetails({ device }: { device: AdminFeedback['device'] }) {
+function DeviceDetails({ device }: { device: AdminFeedback['device_info'] }) {
   return (
     <DetailList>
       {DEVICE_FIELDS.filter(([key]) => device[key] != null).map(
@@ -345,8 +338,13 @@ function FeedbackSheet({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const profile = feedback.user_profile;
+  const reportedProfile = feedback.reported_user_profile;
   const { data: userDetail } = useSWR<RelatedUserDetail>(
     profile ? `/api/matching/users/${profile.id}/` : null,
+    dataFetcher,
+  );
+  const { data: reportedUserDetail } = useSWR<RelatedUserDetail>(
+    reportedProfile ? `/api/matching/users/${reportedProfile.id}/` : null,
     dataFetcher,
   );
 
@@ -374,20 +372,15 @@ function FeedbackSheet({
     <>
       <SheetHeader>
         <TitleRow>
-          <SheetTitle>
-            {feedback.kind === 'bug' ? 'Bug report' : 'General feedback'}
-          </SheetTitle>
+          <SheetTitle>{FEEDBACK_KIND_LABELS[feedback.kind]}</SheetTitle>
           <SheetDescription type={TextTypes.Body6}>
             #{feedback.id} · {formatBerlinDateTime(feedback.created_at)}
           </SheetDescription>
         </TitleRow>
         <MetaRow>
-          <Tag appearance={TagAppearance.outline}>
-            {FEEDBACK_KIND_LABELS[feedback.kind]}
-          </Tag>
-          {feedback.platform && (
+          {!!feedback.device_info.platform && (
             <Tag appearance={TagAppearance.outline}>
-              {FEEDBACK_PLATFORM_LABELS[feedback.platform] ?? feedback.platform}
+              {platformLabel(feedback)}
             </Tag>
           )}
           <StatusTag status={feedback.status} />
@@ -414,17 +407,19 @@ function FeedbackSheet({
             </Screenshots>
           </Section>
         )}
-        <Section>
-          <MetaLabel>Context</MetaLabel>
-          <DetailList>
-            <dt>{FEEDBACK_CONTEXT[feedback.kind].label}</dt>
-            <dd>{feedbackContext(feedback)}</dd>
-          </DetailList>
-        </Section>
+        {(!!feedback.rating || feedback.keywords.length > 0) && (
+          <Section>
+            <MetaLabel>Context</MetaLabel>
+            <DetailList>
+              <dt>{feedback.rating ? 'Rating' : 'Keywords'}</dt>
+              <dd>{feedbackContext(feedback)}</dd>
+            </DetailList>
+          </Section>
+        )}
         <Section>
           <MetaLabel>Device</MetaLabel>
-          {Object.keys(feedback.device).length > 0 ? (
-            <DeviceDetails device={feedback.device} />
+          {Object.keys(feedback.device_info).some(key => key !== 'platform') ? (
+            <DeviceDetails device={feedback.device_info} />
           ) : (
             <Text type={TextTypes.Body6}>Not shared</Text>
           )}
@@ -439,6 +434,15 @@ function FeedbackSheet({
                 </Link>
               )}
             </RelatedUserSummary>
+          </Section>
+        )}
+        {reportedProfile && (
+          <Section>
+            <MetaLabel>Reported user</MetaLabel>
+            <RelatedUserSummary
+              user={reportedProfile}
+              detail={reportedUserDetail}
+            />
           </Section>
         )}
       </SheetScrollableContent>
