@@ -24,6 +24,7 @@ import {
   ADMIN_FEEDBACK_ENDPOINT,
   AdminFeedback,
   AdminFeedbackDetail,
+  createFeedbackSupportTask,
   FEEDBACK_KIND_LABELS,
   FEEDBACK_PLATFORM_LABELS,
   fetchFeedback,
@@ -38,6 +39,7 @@ import {
 import { ORANGE_30 } from '../../../constants';
 import { formatBerlinDateTime } from '../../../helpers/berlinDates';
 import { usePanelCapabilities } from '../../../helpers/panelCapabilities';
+import { getSupportTaskDetailRoute } from '../../../router/routes';
 import { dataFetcher } from '../../../store';
 import { Button as GhostButton } from '../../atoms/Button';
 import MessageQuote from '../../atoms/MessageQuote';
@@ -325,10 +327,12 @@ function FeedbackSheet({
   feedback,
   onClose,
   onSaved,
+  onSupportTaskCreated,
 }: {
   feedback: AdminFeedbackDetail;
   onClose: () => void;
   onSaved: () => void;
+  onSupportTaskCreated: (feedback: AdminFeedbackDetail) => void;
 }) {
   const can = usePanelCapabilities();
   const [status, setStatus] = useState<TaskStatus>(feedback.status);
@@ -336,6 +340,7 @@ function FeedbackSheet({
     feedback.github_issue_url,
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const profile = feedback.user_profile;
   const reportedProfile = feedback.reported_user_profile;
@@ -365,6 +370,23 @@ function FeedbackSheet({
       );
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const createSupportTask = async () => {
+    setIsCreatingTask(true);
+    setSaveError(null);
+    try {
+      const updatedFeedback = await createFeedbackSupportTask(feedback.id);
+      onSupportTaskCreated(updatedFeedback);
+    } catch (error) {
+      setSaveError(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Failed to create support task.',
+      );
+    } finally {
+      setIsCreatingTask(false);
     }
   };
 
@@ -445,6 +467,27 @@ function FeedbackSheet({
             />
           </Section>
         )}
+        <Section>
+          {feedback.support_task_id ? (
+            <>
+              <MetaLabel>Support task</MetaLabel>
+              <Link to={getSupportTaskDetailRoute(feedback.support_task_id)}>
+                Open support task #{feedback.support_task_id} →
+              </Link>
+            </>
+          ) : (
+            <div>
+              <Button
+                appearance={ButtonAppearance.Secondary}
+                size={ButtonSizes.Small}
+                disabled={isCreatingTask}
+                onClick={createSupportTask}
+              >
+                Create support task
+              </Button>
+            </div>
+          )}
+        </Section>
       </SheetScrollableContent>
       <TriageFooter>
         <TriageFields>
@@ -624,6 +667,7 @@ function Feedback() {
                 mutateSelected();
                 closeSheet();
               }}
+              onSupportTaskCreated={mutateSelected}
             />
           ) : (
             <>

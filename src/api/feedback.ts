@@ -43,6 +43,7 @@ export interface AdminFeedbackDetail extends AdminFeedback {
   user_profile: RelatedUserProfile | null;
   reported_user_profile: RelatedUserProfile | null;
   attachments: string[];
+  support_task_id: number | null;
 }
 
 export interface AdminFeedbackList {
@@ -69,6 +70,14 @@ export const fetchFeedbackDetail = (id: number) =>
   apiFetch<AdminFeedbackDetail>(`${ADMIN_FEEDBACK_ENDPOINT}${id}/`, {
     method: 'GET',
   });
+
+export const createFeedbackSupportTask = (id: number) =>
+  apiFetch<AdminFeedbackDetail>(
+    `${ADMIN_FEEDBACK_ENDPOINT}${id}/support_task/`,
+    {
+      method: 'POST',
+    },
+  );
 
 export const updateFeedback = (
   id: number,
