@@ -32,6 +32,10 @@ const UserLink = styled(Link)`
   gap: ${({ theme }) => theme.spacing.xxsmall};
 `;
 
+/** Learner calls columns: empty when the opt-in was never offered or ticked. */
+const formatOptionalDateTime = (value: string | null) =>
+  value ? formatDateTime(value, 'en') : '–';
+
 interface LobbyParticipantsTableProps {
   participants: LobbyParticipant[];
   showStatus?: boolean;
@@ -61,6 +65,8 @@ export default function LobbyParticipantsTable({
           <TableHead>Type</TableHead>
           {showStatus && <TableHead>Status</TableHead>}
           <TableHead>First joined</TableHead>
+          <TableHead>Learner calls offered</TableHead>
+          <TableHead>Learner calls opted in</TableHead>
           <TableHead>Completed Calls</TableHead>
           <TableHead>Successful</TableHead>
           <TableHead>Total Call Time</TableHead>
@@ -106,6 +112,12 @@ export default function LobbyParticipantsTable({
             )}
             <TableCell>
               {formatDateTime(participant.first_joined_at, 'en')}
+            </TableCell>
+            <TableCell>
+              {formatOptionalDateTime(participant.learner_calls_offered_at)}
+            </TableCell>
+            <TableCell>
+              {formatOptionalDateTime(participant.learner_calls_opted_in_at)}
             </TableCell>
             <TableCell>{participant.completed_calls}</TableCell>
             <TableCell>{participant.successful_calls}</TableCell>
