@@ -32,6 +32,10 @@ export interface LobbyParticipant {
   user_type?: string;
   is_active: boolean;
   first_joined_at: string | null;
+  /** When the learner was first shown the "also talk to other learners" opt-in. */
+  learner_calls_offered_at: string | null;
+  /** When the learner first ticked that opt-in. Kept after a call resets the opt-in itself. */
+  learner_calls_opted_in_at: string | null;
   completed_calls: number;
   successful_calls: number;
   unsuccessful_proposals: number;
