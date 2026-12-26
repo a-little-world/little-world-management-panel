@@ -6,3 +6,4 @@ declare module '*.jpeg';
 declare module '*.webp';
 declare module '*.gif';
 declare module '*.svg';
+declare module '*.geo.json';

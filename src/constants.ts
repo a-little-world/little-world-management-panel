@@ -297,6 +297,19 @@ export const ORANGE_40 = '#db590b';
 export const GREEN_10 = '#c7ebd1';
 export const GREEN_40 = '#045e45';
 
+// Sequential blue ramp for map bands (dataviz reference palette, steps 250-700): light to
+// dark = fewer to more users. Starts at 250 so the lightest band still clears 2:1 on white.
+export const MAP_BAND_COLORS = [
+  '#84b9f3',
+  '#519ced',
+  '#257de0',
+  '#1b64be',
+  '#0e3d7e',
+] as const;
+// Areas with nobody in them, and the map's own background where there is no area.
+export const MAP_EMPTY_AREA = '#efefef';
+export const MAP_BACKGROUND = '#ffffff';
+
 // Task status / priority / action-type display colors
 export const GRAY_40 = '#6d6d6d';
 export const RED_40 = '#c93333';

@@ -415,7 +415,7 @@ const AvailabilityOverview = () => {
   return (
     <Wrapper>
       <DateRangeSection>
-        <DateRangeLabel>Select a date range</DateRangeLabel>
+        <DateRangeLabel>Signed up between</DateRangeLabel>
         <DatePickerContainer>
           <DatePicker date={startDate} setDate={handleStartDateChange} />
           <DatePicker date={endDate} setDate={handleEndDateChange} />

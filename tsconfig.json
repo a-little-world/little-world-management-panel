@@ -17,7 +17,8 @@
       "@/*": ["./*"],
       "@open-chat-go/client/react": [
         "./node_modules/@open-chat-go/client/dist/react.d.ts"
-      ]
+      ],
+      "react-map-gl/maplibre": ["./node_modules/react-map-gl/dist/maplibre.d.ts"]
     }
   },
   "include": ["src", "src/emails/templates/.tsx"],
