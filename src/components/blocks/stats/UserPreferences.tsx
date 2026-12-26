@@ -3,11 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../atoms/Tabs';
 import AvailabilityOverview from './AvailabilityOverview';
-import PhoneNumberOverview from './PhoneNumberOverview';
+import GeneralOverview from './GeneralOverview';
+import LocationOverview from './LocationOverview';
 
 function UserPreferences() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const section = searchParams.get('section') || 'availability';
+  const section = searchParams.get('section') || 'general';
 
   const onSectionChange = (value: string) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -19,17 +20,23 @@ function UserPreferences() {
   return (
     <Tabs value={section} onValueChange={onSectionChange}>
       <TabsList>
+        <TabsTrigger value="general">General</TabsTrigger>
         <TabsTrigger value="availability">Availability</TabsTrigger>
-        <TabsTrigger value="phone_number">Phone Number</TabsTrigger>
+        <TabsTrigger value="location">Location</TabsTrigger>
       </TabsList>
       {section === 'availability' && (
         <TabsContent value="availability">
           <AvailabilityOverview />
         </TabsContent>
       )}
-      {section === 'phone_number' && (
-        <TabsContent value="phone_number">
-          <PhoneNumberOverview />
+      {section === 'general' && (
+        <TabsContent value="general">
+          <GeneralOverview />
+        </TabsContent>
+      )}
+      {section === 'location' && (
+        <TabsContent value="location">
+          <LocationOverview />
         </TabsContent>
       )}
     </Tabs>

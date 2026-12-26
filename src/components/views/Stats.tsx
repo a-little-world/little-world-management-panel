@@ -25,7 +25,7 @@ function Stats() {
     nextParams.set('tab', value);
     if (value === 'user_preferences') {
       if (!nextParams.get('section')) {
-        nextParams.set('section', 'availability');
+        nextParams.set('section', 'general');
       }
     } else {
       nextParams.delete('section');
@@ -44,7 +44,9 @@ function Stats() {
         <TabsTrigger value="match-journey">Match Journey</TabsTrigger>
         <TabsTrigger value="graphs">Graphs</TabsTrigger>
         {canExport && <TabsTrigger value="reports">Reports</TabsTrigger>}
-        <TabsTrigger value="user_preferences">User Preferences</TabsTrigger>
+        <TabsTrigger value="user_preferences">
+          User Profile &Preferences
+        </TabsTrigger>
       </TabsList>
       {tab === 'kpis' && (
         <TabsContent value="kpis">
