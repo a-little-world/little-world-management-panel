@@ -44,6 +44,7 @@ export const OPEN_CHAT_ROUTE = '/open-chat/';
 export const OPEN_CHAT_CHAT_ROUTE = '/open-chat/:chatUuid/';
 export const OPEN_CHAT_CONFIGURATION_ROUTE = '/open-chat/configuration/';
 export const EVENTS_ROUTE = '/events/';
+export const FORUMS_ROUTE = '/forums/';
 export const SHORT_LINKS_ROUTE = '/short-links/';
 /** Opens the short-links page with that link's edit modal already open. */
 export const getShortLinkEditRoute = (id: number) =>

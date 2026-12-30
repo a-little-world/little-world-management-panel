@@ -51,6 +51,7 @@ import Communications from './components/views/comms/Communications';
 import Banners from './components/views/comms/banners/Banners';
 import EditBanner from './components/views/comms/banners/EditBanner';
 import Events from './components/views/comms/events/Events';
+import Forums from './components/views/comms/forums/Forums';
 import QuestionCards from './components/views/comms/questionCards/QuestionCards';
 import ShortLinks from './components/views/comms/shortLinks/ShortLinks';
 import EditSurvey from './components/views/comms/surveys/EditSurvey';
@@ -95,6 +96,7 @@ import {
   EMAIL_HTML_ROUTE,
   EMAIL_ROUTE,
   EVENTS_ROUTE,
+  FORUMS_ROUTE,
   JOURNEY_OVERVIEW_DOCUMENTATION_ROUTE,
   JOURNEY_OVERVIEW_ROUTE,
   MATCHES_LIST_ROUTE,
@@ -492,6 +494,15 @@ const router = createBrowserRouter(
             </RequireCapability>
           ),
           ...routeTitle('Events'),
+        },
+        {
+          path: FORUMS_ROUTE,
+          element: (
+            <RequireCapability capability={'forums'}>
+              <Forums />
+            </RequireCapability>
+          ),
+          ...routeTitle('Forums'),
         },
         {
           path: SHORT_LINKS_ROUTE,

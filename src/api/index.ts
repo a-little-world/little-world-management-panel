@@ -1493,6 +1493,7 @@ export type PanelCapability =
   | 'appointments'
   | 'banners'
   | 'events'
+  | 'forums'
   | 'dynamic_emails'
   | 'automated_emails'
   | 'short_links'
