@@ -1,0 +1,38 @@
+# Open Chat Integration
+
+Open Chat is an optional assistant layer in Little World. It powers the management panel's agent chats and support automations, and Little World works normally without it. To disable the integration completely, set:
+
+```text
+DJ_OPEN_CHAT_ENABLED=false
+```
+
+The flag defaults to `true`. When it is `false`, Little World skips Open Chat bootstrap users and configurations, hides the Open Chat panel page and its APIs, and does not enqueue Open Chat interactions or support-reply automation tasks.
+
+## Sovereign and self-hosted
+
+The Open Chat integration is fully sovereign: Little World hosts its own Open Chat instance on its own servers and runs its own custom Open Chat build. It does not depend on a shared external Open Chat service.
+
+## Privacy and data protection
+
+- The Little World backend ensures that **all** personal data (PII) that can possibly land in any Open Chat-related tool context is meticulously censored. Every Open Chat REST tool that can return personal data declares explicit response censor paths, and the backend tests verify that user PII cannot leak through tool results before they reach the agent.
+- Little World only uses **zero-data-retention, EU-hosted, GDPR-compliant model providers** or self-hosted models. IONOS.de and eu.openrouter.ai are pre-configured for this.
+
+## Using the Open Chat management panel
+
+Open the [Open Chat management panel](/open-chat/) (requires the Open Chat permission). The page has three tabs:
+
+- **Chats** — shows the chats with the configured Open Chat agent. Use **New chat** to start a fresh chat with the agent, then write a message in the composer. Sending a message to the Open Chat automation account creates a new Open Chat interaction chat and embeds its link in the Little World chat.
+- **Interactions** — lists Open Chat interactions and opens the live interaction workspace. Each interaction is a chat with the configured agent, where you can follow the agent's reasoning, tool calls and final reply.
+- **Home** — connection settings, bot management, REST tool synchronization and automation triggers. Synchronize the REST tools whenever the backend tool definitions change.
+
+The agent can call Little World REST tools (for example user and match lookups) through the authenticated integration. Tool results are PII-censored as described above, and the agent sends user-visible replies back into the Little World chat with the `little_world_chat_reply` tool.
+
+## Support-chat automations and ticket creation
+
+Enable the automation with `DJ_OPEN_CHAT_ENABLE_AUTOMATION_MESSAGE_REPLY_SUGGESTION=true` (in addition to `DJ_OPEN_CHAT_ENABLED=true`). When a user sends a message to the Little World support account:
+
+1. Little World automatically creates (or reuses) an open `support_reply` ticket under [Support Tasks](/support-tasks/) and enqueues an Open Chat interaction.
+2. The agent reads the conversation context and chooses the suggested outcome for the support task: `reply`, `mark_read`, `slack_feedback` or `keep_open`.
+3. Staff review the suggestion in Support Tasks and send, adjust or resolve the reply. Repeated messages reuse the same open ticket instead of creating duplicates.
+
+Messages sent to the Open Chat automation account create a separate Open Chat interaction chat and return the agent's answer directly into that Little World chat. The Open Chat page also lets you trigger the reply-suggestion automation manually or clear its open support tasks.

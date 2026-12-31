@@ -21,6 +21,7 @@ import developmentProcessMdx from '../../content/documentation/development-proce
 import journeyOverviewAlphaMdx from '../../content/documentation/journey-overview-alpha.mdx';
 import preMatchingCheckoffsMdx from '../../content/documentation/how-pre-matching-check-offs-work.mdx';
 import multiUserManagementMdx from '../../content/documentation/multi-user-management-and-management-onboarding.mdx';
+import openChatMdx from '../../content/documentation/open-chat.mdx';
 import reportingBugsAndIssuesMdx from '../../content/documentation/reporting-bugs-and-issues.mdx';
 
 import {
@@ -33,6 +34,7 @@ import {
   MATCH_JOURNEY_DOCUMENTATION_ROUTE,
   MATCH_SUCCESS_DOCUMENTATION_ROUTE,
   MULTI_USER_MANAGEMENT_DOCUMENTATION_ROUTE,
+  OPEN_CHAT_DOCUMENTATION_ROUTE,
   PRE_MATCHING_CHECKOFFS_DOCUMENTATION_ROUTE,
   PREMATCH_APPOINTMENTS_ROUTE,
   REPORTING_BUGS_DOCUMENTATION_ROUTE,
@@ -652,6 +654,8 @@ const DEVELOPMENT_PROCESS_MDX_URL =
   'https://github.com/a-little-world/little-world-management-panel/blob/main/src/content/documentation/development-process.mdx';
 const AI_USAGE_POLICY_MDX_URL =
   'https://github.com/a-little-world/little-world-management-panel/blob/main/src/content/documentation/ai-usage-policy.mdx';
+const OPEN_CHAT_MDX_URL =
+  'https://github.com/a-little-world/little-world-management-panel/blob/main/src/content/documentation/open-chat.mdx';
 
 const PREMATCH_ORDERING_OPTIONS = [
   { value: 'start_time', label: '(Asc) Starts At' },
@@ -938,6 +942,13 @@ const documentationSections: DocumentationSection[] = [
         description:
           'Step-by-step process for onboarding management users and assigning required panel permissions.',
         route: MULTI_USER_MANAGEMENT_DOCUMENTATION_ROUTE,
+      },
+      {
+        id: 'open-chat',
+        title: 'Open Chat Integration',
+        description:
+          'Optional sovereign Open Chat integration, privacy safeguards, using agent chats, and support ticket automation.',
+        route: OPEN_CHAT_DOCUMENTATION_ROUTE,
       },
     ],
   },
@@ -1343,6 +1354,37 @@ export const AIUsagePolicyDocumentation: React.FC = () => {
               components={markdownLinkComponents}
             >
               {aiUsagePolicyMdx}
+            </ReactMarkdown>
+          </MarkdownDocument>
+        </ReportingPagePanel>
+      </DocumentationPageContent>
+    </DocumentationContainer>
+  );
+};
+
+export const OpenChatDocumentation: React.FC = () => {
+  return (
+    <DocumentationContainer>
+      <DocumentationPageContent>
+        <DocumentationPageTopRow>
+          <BackToDocumentationLink to={DOCUMENTATION_ROUTE}>
+            {'<- Back to Documentation'}
+          </BackToDocumentationLink>
+          <ViewOnGitHubButton
+            href={OPEN_CHAT_MDX_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View on GitHub
+          </ViewOnGitHubButton>
+        </DocumentationPageTopRow>
+        <ReportingPagePanel>
+          <MarkdownDocument>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={markdownLinkComponents}
+            >
+              {openChatMdx}
             </ReactMarkdown>
           </MarkdownDocument>
         </ReportingPagePanel>

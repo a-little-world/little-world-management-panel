@@ -27,6 +27,7 @@ import Documentation, {
   MatchJourneyDocumentation,
   MatchSuccessDocumentation,
   MultiUserManagementDocumentation,
+  OpenChatDocumentation,
   PreMatchingCheckoffsDocumentation,
   ReportingBugsAndIssuesDocumentation,
   UserJourneyDocumentation,
@@ -109,6 +110,7 @@ import {
   MULTI_USER_MANAGEMENT_DOCUMENTATION_ROUTE,
   OPEN_CHAT_CHAT_ROUTE,
   OPEN_CHAT_CONFIGURATION_ROUTE,
+  OPEN_CHAT_DOCUMENTATION_ROUTE,
   OPEN_CHAT_ROUTE,
   PREMATCH_APPOINTMENTS_ROUTE,
   PRE_MATCHING_CHECKOFFS_DOCUMENTATION_ROUTE,
@@ -438,6 +440,15 @@ const router = createBrowserRouter(
             </RequireCapability>
           ),
           ...routeTitle('Multi User Management and Management Onboarding'),
+        },
+        {
+          path: OPEN_CHAT_DOCUMENTATION_ROUTE,
+          element: (
+            <RequireCapability capability={'documentation'}>
+              <OpenChatDocumentation />
+            </RequireCapability>
+          ),
+          ...routeTitle('Open Chat'),
         },
         {
           path: PRE_MATCHING_CHECKOFFS_DOCUMENTATION_ROUTE,
