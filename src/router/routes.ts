@@ -15,6 +15,7 @@ export const MATCH_SUCCESS_DOCUMENTATION_ROUTE =
   '/documentation/match-success/';
 export const MULTI_USER_MANAGEMENT_DOCUMENTATION_ROUTE =
   '/documentation/multi-user-management-and-management-onboarding/';
+export const OPEN_CHAT_DOCUMENTATION_ROUTE = '/documentation/open-chat/';
 export const PRE_MATCHING_CHECKOFFS_DOCUMENTATION_ROUTE =
   '/documentation/pre-matching-check-offs/';
 export const REPORTING_BUGS_DOCUMENTATION_ROUTE =
@@ -44,6 +45,7 @@ export const OPEN_CHAT_ROUTE = '/open-chat/';
 export const OPEN_CHAT_CHAT_ROUTE = '/open-chat/:chatUuid/';
 export const OPEN_CHAT_CONFIGURATION_ROUTE = '/open-chat/configuration/';
 export const EVENTS_ROUTE = '/events/';
+export const FORUMS_ROUTE = '/forums/';
 export const SHORT_LINKS_ROUTE = '/short-links/';
 /** Opens the short-links page with that link's edit modal already open. */
 export const getShortLinkEditRoute = (id: number) =>

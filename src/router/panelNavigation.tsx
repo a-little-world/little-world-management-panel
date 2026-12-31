@@ -22,6 +22,7 @@ import {
   Link as LinkIcon,
   Mail,
   Megaphone,
+  MessageSquare,
   MessagesSquare,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ import {
   DYNAMIC_USER_LISTS_ROUTE,
   EMAILS_ROUTE,
   EVENTS_ROUTE,
+  FORUMS_ROUTE,
   JOURNEY_OVERVIEW_ROUTE,
   MATCHES_LIST_ROUTE,
   MATCHING_HUB_ROUTE,
@@ -162,6 +164,12 @@ export const COMMUNICATIONS_HUB_TILES = [
     icon: <CalendarCog className={tileIconClass} />,
   },
   {
+    name: 'Forums',
+    path: FORUMS_ROUTE,
+    capability: 'forums',
+    icon: <MessageSquare className={tileIconClass} />,
+  },
+  {
     name: 'Short Links',
     path: SHORT_LINKS_ROUTE,
     capability: 'short_links',
@@ -237,6 +245,7 @@ export const PANEL_NAVIGATION = [
       pathname.startsWith('/send-dynamic-email/') ||
       pathname.startsWith(BANNERS_ROUTE) ||
       pathname.startsWith('/events/') ||
+      pathname.startsWith(FORUMS_ROUTE) ||
       pathname.startsWith('/short-links/') ||
       pathname.startsWith(QUESTION_CARDS_ROUTE) ||
       pathname.startsWith(SURVEYS_ROUTE),

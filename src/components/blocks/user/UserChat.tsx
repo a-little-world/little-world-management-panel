@@ -44,6 +44,7 @@ import {
 } from '../../../helpers/chat';
 import { formatMessageDate, formatTime } from '../../../helpers/date';
 import useInfiniteScroll from '../../../hooks/useInfiniteScroll';
+import { useOpenChatBrowserOrigin } from '../../../hooks/useOpenChatBrowserOrigin';
 import { getSupportTaskDetailRoute } from '../../../router/routes';
 import { registerInput } from '../../../store';
 import UnreadDot from '../../atoms/UnreadDot';
@@ -91,6 +92,7 @@ const UserChat = ({
   onSupportReplySent = () => {},
 }: UserChatProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const openChatBrowserOrigin = useOpenChatBrowserOrigin();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const messagesRef = useRef();
   const theme = useTheme();
@@ -333,6 +335,7 @@ const UserChat = ({
                     interactionPayload?.shared_interaction_url
                       ? buildOpenChatInteractionNewestResponseUrl(
                           interactionPayload.shared_interaction_url,
+                          openChatBrowserOrigin,
                         )
                       : null;
 
