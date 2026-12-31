@@ -37,6 +37,7 @@ type OpenChatMainPanelProps = Pick<
   | 'selectedChatUuid'
   | 'selectedInteractionDetail'
   | 'interactionClient'
+  | 'interactionBrowserOrigin'
   | 'interactionFrameUrl'
   | 'orderedMessages'
   | 'messagesError'
@@ -64,6 +65,7 @@ export function OpenChatMainPanel({
   selectedChatUuid,
   selectedInteractionDetail,
   interactionClient,
+  interactionBrowserOrigin,
   interactionFrameUrl,
   orderedMessages,
   messagesError,
@@ -139,6 +141,7 @@ export function OpenChatMainPanel({
                 currentUser={currentUser}
                 openChatUserUuid={openChatUserUuid}
                 openChatClient={interactionClient}
+                openChatBrowserOrigin={interactionBrowserOrigin}
                 isLoading={isMessagesLoading}
                 error={messagesError}
                 onOpenInteraction={navigateToInteraction}

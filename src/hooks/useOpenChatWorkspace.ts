@@ -498,6 +498,7 @@ export function useOpenChatWorkspace(currentUser: MatchingPanelUser) {
     selectedInteractionUuid,
     selectedInteractionDetail,
     interactionClient,
+    interactionBrowserOrigin,
     interactionFrameUrl,
     orderedMessages,
     messagesError,

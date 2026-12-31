@@ -166,9 +166,13 @@ export function parseOpenChatInteractionPayload(
 
 export function buildOpenChatInteractionNewestResponseUrl(
   rawUrl: string,
+  preferredFrontendHost?: string | null,
 ): string | null {
   try {
-    const normalized = normalizeOpenChatBrowserUrl(rawUrl);
+    const normalized = normalizeOpenChatBrowserUrl(
+      rawUrl,
+      preferredFrontendHost,
+    );
     const normalizedUrl = new URL(normalized);
     const interactionUuid = extractOpenChatInteractionUuid(normalized);
     if (!interactionUuid) {
@@ -194,7 +198,10 @@ export function resolveAttachmentWidgetText(text: string): string {
   const widgetStart = text.indexOf(widgetStartTag);
   const widgetEnd = text.indexOf(widgetEndTag);
   if (widgetStart === -1 || widgetEnd <= widgetStart) return text;
-  const jsonPart = text.substring(widgetStart + widgetStartTag.length, widgetEnd);
+  const jsonPart = text.substring(
+    widgetStart + widgetStartTag.length,
+    widgetEnd,
+  );
   try {
     const parsed = JSON.parse(jsonPart) as {
       caption?: string;

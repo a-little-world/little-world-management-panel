@@ -42,6 +42,7 @@ type OpenChatMessageListProps = {
   currentUser: MatchingPanelUser;
   openChatUserUuid: string;
   openChatClient: OpenChatClient | null;
+  openChatBrowserOrigin?: string | null;
   isLoading: boolean;
   error: unknown;
   onOpenInteraction: (interactionId: string) => void;
@@ -76,6 +77,7 @@ export function OpenChatMessageList({
   currentUser,
   openChatUserUuid,
   openChatClient,
+  openChatBrowserOrigin,
   isLoading,
   error,
   onOpenInteraction,
@@ -142,6 +144,7 @@ export function OpenChatMessageList({
               interactionPayload?.shared_interaction_url
                 ? buildOpenChatInteractionNewestResponseUrl(
                     interactionPayload.shared_interaction_url,
+                    openChatBrowserOrigin,
                   )
                 : null;
             const customChatElements = message.parsable
